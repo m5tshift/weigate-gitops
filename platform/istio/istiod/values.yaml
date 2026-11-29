@@ -17,6 +17,8 @@ env:
   # The JWKS of merchant-service is fetched by the gateway Envoy over mTLS, not by istiod: istiod is outside the
   # mesh, and mTLS STRICT rejects its plaintext requests to merchant-service.
   PILOT_JWT_ENABLE_REMOTE_JWKS: hybrid
+  # Native sidecar ordering ensures istio-proxy is ready before native initContainers like openbao-agent talk to the mesh.
+  ENABLE_NATIVE_SIDECARS: "true"
 
 meshConfig:
   defaultConfig:
