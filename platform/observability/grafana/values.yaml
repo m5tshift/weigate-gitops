@@ -45,10 +45,18 @@ dashboardProviders:
           path: /var/lib/grafana/dashboards/weigate
 dashboardsConfigMaps:
   weigate: grafana-dashboards
+# Grafana 13.x initializes grafana-apiserver and plugins before serving /api/health; give startup headroom on the stand.
+livenessProbe:
+  httpGet:
+    path: /api/health
+    port: 3000
+  initialDelaySeconds: 180
+  timeoutSeconds: 30
+  failureThreshold: 10
 resources:
   requests:
     cpu: 50m
     memory: 96Mi
   limits:
-    cpu: 500m
-    memory: 256Mi
+    cpu: 1000m
+    memory: 512Mi
