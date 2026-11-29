@@ -3,7 +3,7 @@
 image:
   repository: zot.registry.svc:5000/weigate/reporting-service
   # Updated by CI of weigate after the image build; not edited by hand.
-  tag: "2f32962"
+  tag: "6d007f1"
 
 # SRS 6.2: one replica of reporting-service is part of the memory budget; a PDB of one replica would block a drain.
 replicaCount: 1
