@@ -15,9 +15,10 @@ spec:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: kube-system
             app.kubernetes.io/name: opentelemetry-collector
-    # Admission webhooks of the operators.
+    # Admission webhooks of the operators: kube-apiserver reaches worker pods via control-plane cilium_host (remote-node).
     - fromEntities:
         - kube-apiserver
+        - remote-node
   egress:
     - toEndpoints:
         - matchLabels:
