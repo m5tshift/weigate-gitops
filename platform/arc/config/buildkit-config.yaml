@@ -1,0 +1,13 @@
+# BuildKit registry mirror config for ARC runners: use mirror.gcr.io for docker.io (avoids Docker Hub CloudFront
+# timeouts and pull rate limits) and allow plain HTTP to the in-cluster Zot registry.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arc-buildkit-config
+data:
+  buildkitd.toml: |
+    [registry."docker.io"]
+      mirrors = ["mirror.gcr.io"]
+
+    [registry."zot.registry.svc:5000"]
+      http = true

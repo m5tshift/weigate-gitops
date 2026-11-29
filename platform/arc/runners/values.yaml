@@ -51,6 +51,7 @@ template:
         args:
           - --oci-worker-no-process-sandbox
           - --addr=tcp://127.0.0.1:1234
+          - --config=/etc/buildkit/buildkitd.toml
         securityContext:
           runAsUser: 1000
           runAsGroup: 1000
@@ -66,10 +67,16 @@ template:
             memory: 512Mi
           limits:
             cpu: "1"
-            memory: 1Gi
+            memory: 1536Mi
         volumeMounts:
           - name: buildkit-state
             mountPath: /home/user/.local/share/buildkit
+          - name: buildkit-config
+            mountPath: /etc/buildkit
+            readOnly: true
     volumes:
       - name: buildkit-state
         emptyDir: {}
+      - name: buildkit-config
+        configMap:
+          name: arc-buildkit-config
