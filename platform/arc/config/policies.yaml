@@ -34,9 +34,11 @@ spec:
         - matchName: sum.golang.org
         - matchName: get.helm.sh
         - matchName: gcr.io
+        - matchName: mirror.gcr.io
         - matchName: storage.googleapis.com
         - matchPattern: "*.docker.io"
         - matchPattern: "*.docker.com"
+        - matchPattern: "*.cloudfront.docker.com"
       toPorts:
         - ports:
             - port: "443"
