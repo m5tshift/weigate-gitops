@@ -1,5 +1,6 @@
 # Barman Cloud plugin store shared by the three clusters (SRS 4.1.6): Garage bucket pg-backups, one prefix per cluster
 # (serverName defaults to the cluster name). Retention 7 days applies to base backups and WAL.
+# The sidecar runs barman-cloud-backup/-wal-archive (Python, boto3 buffers); 64Mi was OOMKilled, so 96Mi/256Mi.
 # The sidecar of the plugin runs in every instance pod, so its requests and limits count in the SRS 6.2 budget.
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
@@ -12,10 +13,10 @@ spec:
     resources:
       requests:
         cpu: 20m
-        memory: 32Mi
+        memory: 96Mi
       limits:
         cpu: 200m
-        memory: 64Mi
+        memory: 256Mi
   configuration:
     destinationPath: s3://pg-backups/
     endpointURL: http://garage.data:3900
