@@ -1,6 +1,7 @@
 # Values for victoria-metrics-alert (SRS 4.5.2, 4.5.4, 6.2): vmalert evaluates rules on VictoriaMetrics and sends
 # alerts to Alertmanager. Alertmanager reads alertmanager.yaml from Secret alertmanager-config, rendered by ESO from
-# OpenBao (config/externalsecrets.yaml): the only receiver is Telegram. Rules: the 17 alerts of SRS 4.5.4, each with severity and runbook_url.
+# OpenBao (config/externalsecrets.yaml): the only receiver is Telegram. Rules: the 17 alerts of SRS 4.5.4 and RateLimiterErrors,
+# each with severity and runbook_url.
 server:
   fullnameOverride: vmalert
   datasource:
@@ -87,12 +88,14 @@ server:
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/WebhookDLQGrowing.md
             - alert: KafkaConsumerLagHigh
               expr: >-
-                sum by (consumergroup, topic) (deriv(kafka_consumergroup_lag[5m])) > 0
+                sum by (consumergroup, topic) (kafka_consumergroup_lag{consumergroup!~"webhook-service-webhook[.]retry[.].*"}) > 100
+                and
+                sum by (consumergroup, topic) (deriv(kafka_consumergroup_lag{consumergroup!~"webhook-service-webhook[.]retry[.].*"}[5m])) > 0
               for: 5m
               labels:
                 severity: warning
               annotations:
-                summary: Consumer lag grows for 5 minutes
+                summary: Consumer lag is above 100 messages and grows for 5 minutes (retry topics of webhook-service are delayed by design and excluded)
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/KafkaConsumerLagHigh.md
             - alert: InvoiceExpiredRatioHigh
               expr: >-
@@ -113,6 +116,16 @@ server:
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/ReconciliationMismatch.md
         - name: platform
           rules:
+            - alert: RateLimiterErrors
+              expr: >-
+                sum(increase({__name__=~"ratelimit_service_should_rate_limit_error(_total)?",err_type=~"redis_error|service_error"}[5m])) > 0
+                or sum(increase(envoy_cluster_upstream_cx_connect_fail_total{cluster_name=~"outbound.8081..envoy-rls.*"}[5m])) > 0
+                or sum(increase(envoy_cluster_upstream_rq_timeout_total{cluster_name=~"outbound.8081..envoy-rls.*"}[5m])) > 0
+              labels:
+                severity: warning
+              annotations:
+                summary: Calls of the gateway to Envoy RLS fail, requests pass without rate limits (failure_mode_deny is false)
+                runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/RateLimiterErrors.md
             - alert: UpstreamEjected
               expr: >-
                 envoy_cluster_outlier_detection_ejections_active > 0
@@ -141,7 +154,7 @@ server:
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/LatencySLOBurn.md
             - alert: ServiceDown
               expr: >-
-                kube_deployment_status_replicas_available{namespace="apps"} == 0
+                kube_deployment_status_replicas_available{exported_namespace="apps"} == 0
               for: 2m
               labels:
                 severity: critical
@@ -158,12 +171,12 @@ server:
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/PodCrashLooping.md
             - alert: PVCAlmostFull
               expr: >-
-                kubelet_volume_stats_available_bytes / kubelet_volume_stats_capacity_bytes < 0.1
+                1 - container_fs_usage_bytes{id="/",device=~"/dev/(sd|vd|nvme).*"} / container_fs_limit_bytes{id="/",device=~"/dev/(sd|vd|nvme).*"} < 0.1
               for: 5m
               labels:
                 severity: warning
               annotations:
-                summary: Less than 10 percent free on a volume
+                summary: Less than 10 percent free on a node disk (local-path volumes live on the data disk)
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/PVCAlmostFull.md
   resources:
     requests:

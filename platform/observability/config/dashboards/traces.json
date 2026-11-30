@@ -96,7 +96,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "max(tempo_ingester_live_traces{})",
+          "expr": "max(tempo_live_store_live_traces{})",
           "legendFormat": "live traces"
         }
       ],
@@ -128,7 +128,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(rate(tempo_ingester_failed_flushes_total{}[5m]))",
+          "expr": "sum(rate(tempo_live_store_failed_completions_total{}[5m])) + sum(rate(tempo_live_store_local_failed_flushes_total{}[5m]))",
           "legendFormat": "failed flushes/s"
         }
       ],

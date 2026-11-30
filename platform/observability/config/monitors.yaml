@@ -138,3 +138,41 @@ spec:
     - port: metrics
       path: /metrics
       interval: 30s
+---
+# Istio ingress gateway: its pod has no label security.istio.io/tlsMode, so istio-proxies does not see it. The gateway
+# reports istio_requests_total with reporter="source" (RPS, codes, 429 of the Rate Limiter) and envoy_cluster_* of the
+# cluster envoy-rls (RateLimiterErrors).
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: istio-gateway
+spec:
+  namespaceSelector:
+    matchNames: [istio-system]
+  selector:
+    matchLabels:
+      istio: gateway
+  podMetricsEndpoints:
+    - port: http-envoy-prom
+      path: /stats/prometheus
+      interval: 30s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_ip]
+          targetLabel: __address__
+          replacement: $1:15020
+---
+# Envoy RLS (envoyproxy/ratelimit): the pod has no sidecar, plain scrape of the Prometheus endpoint.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: envoy-rls
+spec:
+  namespaceSelector:
+    matchNames: [istio-system]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: envoy-rls
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      interval: 30s

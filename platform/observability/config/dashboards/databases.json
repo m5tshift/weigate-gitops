@@ -64,7 +64,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (pod, datname) (rate(cnpg_pg_stat_database_xact_commit{datname!~\"template.*|postgres\"}[1m]))",
+          "expr": "sum by (pod, datname) (rate(cnpg_pg_stat_database_xact_commit_total{datname!~\"template.*|postgres\"}[1m]))",
           "legendFormat": "{{pod}}/{{datname}} commit"
         },
         {
@@ -73,7 +73,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (pod, datname) (rate(cnpg_pg_stat_database_xact_rollback{datname!~\"template.*|postgres\"}[1m]))",
+          "expr": "sum by (pod, datname) (rate(cnpg_pg_stat_database_xact_rollback_total{datname!~\"template.*|postgres\"}[1m]))",
           "legendFormat": "{{pod}}/{{datname}} rollback"
         }
       ],
@@ -105,7 +105,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (pod, datname) (rate(cnpg_pg_stat_database_blks_hit{datname!~\"template.*|postgres\"}[5m])) / (sum by (pod, datname) (rate(cnpg_pg_stat_database_blks_hit{datname!~\"template.*|postgres\"}[5m])) + sum by (pod, datname) (rate(cnpg_pg_stat_database_blks_read{datname!~\"template.*|postgres\"}[5m])))",
+          "expr": "sum by (pod, datname) (rate(cnpg_pg_stat_database_blks_hit_total{datname!~\"template.*|postgres\"}[5m])) / (sum by (pod, datname) (rate(cnpg_pg_stat_database_blks_hit_total{datname!~\"template.*|postgres\"}[5m])) + sum by (pod, datname) (rate(cnpg_pg_stat_database_blks_read_total{datname!~\"template.*|postgres\"}[5m])))",
           "legendFormat": "{{pod}}/{{datname}}"
         }
       ],
@@ -171,7 +171,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (pod, datname) (increase(cnpg_pg_stat_database_deadlocks{datname!~\"template.*|postgres\"}[15m]))",
+          "expr": "sum by (pod, datname) (increase(cnpg_pg_stat_database_deadlocks_total{datname!~\"template.*|postgres\"}[15m]))",
           "legendFormat": "{{pod}}/{{datname}}"
         }
       ],
