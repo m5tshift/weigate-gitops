@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Задержка записи p99",
+      "title": "Produce latency p99",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Задержка чтения (fetch) p99",
+      "title": "Consume (fetch) latency p99",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -84,7 +84,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Отставание консьюмеров",
+      "title": "Consumer lag",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -116,7 +116,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Недореплицированные партиции",
+      "title": "Under-replicated partitions",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -129,7 +129,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(kafka_server_replicamanager_underreplicatedpartitions{})",
-          "legendFormat": "брокеры"
+          "legendFormat": "brokers"
         },
         {
           "refId": "B",
@@ -138,7 +138,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(kafka_topic_partition_under_replicated_partition{})",
-          "legendFormat": "экспортер"
+          "legendFormat": "exporter"
         }
       ],
       "fieldConfig": {
