@@ -50,6 +50,28 @@ spec:
             readOnlyRootFilesystem: true
             capabilities:
               drop: [ALL]
+          # --state restores the chain with the timestamp of the last saved block, so after downtime the chain
+          # time lags behind real time and invoice TTLs (chain time, SRS 4.1.4) never expire. Anvil has no flag
+          # for this, so once the RPC is up, the hook moves the chain time to the wall clock (evm_setTime, seconds).
+          # It runs only when the container starts (not on anvil_reorg / evm_revert) and only moves time forward.
+          # The call is local to the container, so no network policy is needed.
+          lifecycle:
+            postStart:
+              exec:
+                command:
+                  - /bin/sh
+                  - -c
+                  - |
+                    URL=http://127.0.0.1:8545
+                    for i in $(seq 1 60); do
+                      HEAD=$(cast block latest --field timestamp --rpc-url "$URL" 2>/dev/null) && break
+                      sleep 1
+                    done
+                    [ -n "$HEAD" ] || { echo "anvil RPC not ready" >&2; exit 1; }
+                    NOW=$(date +%s)
+                    if [ "$NOW" -gt "$HEAD" ]; then
+                      cast rpc evm_setTime "$NOW" --rpc-url "$URL"
+                    fi
           # JSON-RPC answers POST only, so the probes call cast instead of an HTTP GET.
           readinessProbe:
             exec:
