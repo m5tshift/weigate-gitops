@@ -21,10 +21,10 @@ vmalert and Alertmanager in `observability`; OTel Collector (DaemonSet) and Targ
 | Grafana | 96Mi | 256Mi |
 | OTel Collector (3 nodes × 160Mi/320Mi) | 480Mi | 960Mi |
 | OTel Target Allocator | 48Mi | 96Mi |
-| vmalert | 48Mi | 96Mi |
+| vmalert | 24Mi | 96Mi |
 | Alertmanager | 32Mi | 64Mi |
 | kube-state-metrics | 48Mi | 128Mi |
-| **Total** | **1232Mi** | **2752Mi** (SRS 6.2: ~2.5 GB) |
+| **Total** | **1208Mi** | **2752Mi** (SRS 6.2: ~2.5 GB) |
 
 Secrets are not in git. Before the first sync, the user puts the values into OpenBao (Garage keys of `tempo-traces`
 are already in `garage/keys`):
