@@ -1,6 +1,7 @@
 {
   "uid": "weigate-traces",
   "title": "Traces",
+  "description": "Ingestion and storage of traces in Tempo, and trace search by service: errors, slow requests, traces through Kafka (SRS 4.5.1, NFR-11).",
   "tags": [
     "weigate"
   ],
@@ -11,48 +12,68 @@
     "to": "now"
   },
   "refresh": "30s",
+  "graphTooltip": 1,
   "templating": {
-    "list": []
+    "list": [
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "victoriametrics"
+        },
+        "query": {
+          "query": "label_values(http_server_requests_total{job=~\"apps/.*\", job!~\".*/observability/.*\"}, job)",
+          "refId": "service"
+        },
+        "definition": "label_values(http_server_requests_total{job=~\"apps/.*\", job!~\".*/observability/.*\"}, job)",
+        "regex": "/apps\\/(.*)/",
+        "refresh": 2,
+        "multi": false,
+        "includeAll": true,
+        "allValue": ".+",
+        "sort": 1,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      }
+    ]
   },
   "annotations": {
     "list": []
   },
+  "links": [
+    {
+      "type": "dashboards",
+      "tags": [
+        "weigate"
+      ],
+      "asDropdown": true,
+      "title": "Weigate dashboards",
+      "includeVars": false,
+      "keepTime": true
+    }
+  ],
   "panels": [
     {
-      "type": "timeseries",
-      "title": "Spans received per second",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "expr": "sum(rate(tempo_distributor_spans_received_total{}[1m]))",
-          "legendFormat": "spans/s"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops"
-        },
-        "overrides": []
-      },
+      "type": "row",
+      "title": "Overview",
+      "collapsed": false,
       "id": 1,
+      "panels": [],
       "gridPos": {
         "x": 0,
         "y": 0,
-        "w": 12,
-        "h": 7
+        "w": 24,
+        "h": 1
       }
     },
     {
-      "type": "timeseries",
-      "title": "Trace bytes received per second",
+      "type": "stat",
+      "title": "Spans accepted per second",
+      "description": "Spans accepted by the OTLP receiver of Tempo (5 min rate).",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -64,27 +85,54 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(rate(tempo_distributor_bytes_received_total{}[1m]))",
-          "legendFormat": "bytes/s"
+          "expr": "sum(rate(tempo_receiver_accepted_spans{}[5m]))",
+          "legendFormat": "Spans accepted per second"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "Bps"
+          "unit": "ops",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
       },
       "id": 2,
       "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 12,
-        "h": 7
+        "x": 0,
+        "y": 1,
+        "w": 4,
+        "h": 4
       }
     },
     {
-      "type": "timeseries",
-      "title": "Active live traces in ingester",
+      "type": "stat",
+      "title": "Spans refused per second",
+      "description": "Spans refused by the receiver of Tempo; spans are lost.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -96,27 +144,58 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "max(tempo_live_store_live_traces{})",
-          "legendFormat": "live traces"
+          "expr": "sum(rate(tempo_receiver_refused_spans{}[5m])) or vector(0)",
+          "legendFormat": "Spans refused per second"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "ops",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 0.001
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
         },
         "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
       },
       "id": 3,
       "gridPos": {
-        "x": 0,
-        "y": 7,
-        "w": 12,
-        "h": 7
+        "x": 4,
+        "y": 1,
+        "w": 4,
+        "h": 4
       }
     },
     {
-      "type": "timeseries",
-      "title": "Failed flushes per second",
+      "type": "stat",
+      "title": "Spans discarded, 1 h",
+      "description": "Spans discarded by Tempo within the last hour (too large traces, limits).",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -128,27 +207,603 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(rate(tempo_live_store_failed_completions_total{}[5m])) + sum(rate(tempo_live_store_local_failed_flushes_total{}[5m]))",
-          "legendFormat": "failed flushes/s"
+          "expr": "sum(increase(tempo_discarded_spans_total{}[1h])) or vector(0)",
+          "legendFormat": "Spans discarded, 1 h"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops"
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
         },
         "overrides": []
       },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
       "id": 4,
       "gridPos": {
+        "x": 8,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Trace bytes per second",
+      "description": "Bytes of traces received by the distributor of Tempo (5 min rate).",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(rate(tempo_distributor_bytes_received_total{}[5m]))",
+          "legendFormat": "Trace bytes per second"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "id": 5,
+      "gridPos": {
         "x": 12,
-        "y": 7,
-        "w": 12,
-        "h": 7
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Live traces",
+      "description": "Traces kept in memory before they are written to blocks.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(tempo_live_store_live_traces{})",
+          "legendFormat": "Live traces"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "id": 6,
+      "gridPos": {
+        "x": 16,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Failed flushes, 1 h",
+      "description": "Failed block completions and local flushes within the last hour; traces may be missing from the bucket.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "(sum(increase(tempo_live_store_failed_completions_total{}[1h])) or vector(0)) + (sum(increase(tempo_live_store_local_failed_flushes_total{}[1h])) or vector(0))",
+          "legendFormat": "Failed flushes, 1 h"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "color": {
+            "mode": "thresholds"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "background",
+        "graphMode": "area",
+        "textMode": "value",
+        "justifyMode": "center",
+        "orientation": "auto"
+      },
+      "id": 7,
+      "gridPos": {
+        "x": 20,
+        "y": 1,
+        "w": 4,
+        "h": 4
+      }
+    },
+    {
+      "type": "row",
+      "title": "Ingestion and storage",
+      "collapsed": false,
+      "id": 8,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 5,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Spans per second",
+      "description": "Spans accepted and refused by the receiver of Tempo.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(rate(tempo_receiver_accepted_spans{}[5m]))",
+          "legendFormat": "accepted"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(rate(tempo_receiver_refused_spans{}[5m]))",
+          "legendFormat": "refused"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum by (reason) (rate(tempo_discarded_spans_total{}[5m]))",
+          "legendFormat": "discarded {{reason}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "accepted"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "refused"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 9,
+      "gridPos": {
+        "x": 0,
+        "y": 6,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Live traces and bytes",
+      "description": "Traces kept in memory and their size.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(tempo_live_store_live_traces{})",
+          "legendFormat": "traces"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(tempo_live_store_live_trace_bytes{})",
+          "legendFormat": "bytes"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "min": 0,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "traces"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "blue"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bytes"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "bytes"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 10,
+      "gridPos": {
+        "x": 8,
+        "y": 6,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Blocks and failures",
+      "description": "Blocks completed per 5 min and failed completions or flushes.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "victoriametrics"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(increase(tempo_live_store_blocks_completed_total{}[5m]))",
+          "legendFormat": "completed"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "expr": "sum(increase(tempo_live_store_failed_completions_total{}[5m])) + sum(increase(tempo_live_store_local_failed_flushes_total{}[5m]))",
+          "legendFormat": "failed"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "showPoints": "never",
+            "spanNulls": false,
+            "stacking": {
+              "mode": "none",
+              "group": "A"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "min": 0,
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "completed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "failed"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "id": 11,
+      "gridPos": {
+        "x": 16,
+        "y": 6,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
+      "type": "row",
+      "title": "Search",
+      "collapsed": false,
+      "id": 12,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 24,
+        "h": 1
       }
     },
     {
       "type": "table",
       "title": "Error traces",
+      "description": "Latest traces with a span in status error.",
       "datasource": {
         "type": "tempo",
         "uid": "tempo"
@@ -161,7 +816,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{ status = error }",
+          "query": "{ resource.service.name =~ \"$service\" && status = error }",
           "limit": 20,
           "tableType": "traces"
         }
@@ -170,17 +825,18 @@
         "defaults": {},
         "overrides": []
       },
-      "id": 5,
+      "id": 13,
       "gridPos": {
         "x": 0,
-        "y": 14,
+        "y": 15,
         "w": 12,
-        "h": 8
+        "h": 9
       }
     },
     {
       "type": "table",
       "title": "Slow traces (> 300 ms)",
+      "description": "Latest traces with a span longer than 300 ms (NFR-02 limit for invoice creation).",
       "datasource": {
         "type": "tempo",
         "uid": "tempo"
@@ -193,7 +849,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{ duration > 300ms }",
+          "query": "{ resource.service.name =~ \"$service\" && duration > 300ms }",
           "limit": 20,
           "tableType": "traces"
         }
@@ -202,17 +858,51 @@
         "defaults": {},
         "overrides": []
       },
-      "id": 6,
+      "id": 14,
       "gridPos": {
         "x": 12,
-        "y": 14,
+        "y": 15,
         "w": 12,
-        "h": 8
+        "h": 9
+      }
+    },
+    {
+      "type": "table",
+      "title": "Traces through Kafka",
+      "description": "Latest traces with Kafka spans: the trace context goes through the message headers (SRS 4.5.1).",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.service.name =~ \"$service\" && span.messaging.system = \"kafka\" }",
+          "limit": 20,
+          "tableType": "traces"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "id": 15,
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 9
       }
     },
     {
       "type": "table",
       "title": "Recent traces",
+      "description": "Latest traces of the selected service.",
       "datasource": {
         "type": "tempo",
         "uid": "tempo"
@@ -225,7 +915,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{ resource.service.name =~ \".+\" }",
+          "query": "{ resource.service.name =~ \"$service\" }",
           "limit": 20,
           "tableType": "traces"
         }
@@ -234,12 +924,12 @@
         "defaults": {},
         "overrides": []
       },
-      "id": 7,
+      "id": 16,
       "gridPos": {
-        "x": 0,
-        "y": 22,
-        "w": 24,
-        "h": 8
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 9
       }
     }
   ]

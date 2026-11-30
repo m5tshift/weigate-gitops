@@ -4,7 +4,7 @@
 # - weigate_*, http_server_*, outbox_*: an OTel instrument of the Go code of weigate, created directly or through a
 #   local gauge("name", ...) helper (dots become underscores;
 #   _bucket/_sum/_count, _total and the unit suffix _seconds are added by the Prometheus translation).
-# - other metrics: a known exporter prefix (Strimzi, Istio/Envoy, kube-state-metrics, kubelet, Hubble, Tempo).
+# - other metrics: a known exporter prefix (see the case below). Panels of collapsed rows are checked too.
 # Usage: WEIGATE_DIR=../weigate hack/dashboards.sh   (needs jq)
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,8 +34,9 @@ for f in "$dir"/*.json; do
   if ! jq empty "$f"; then
     echo "dashboards: $f: invalid JSON"; fail=1; continue
   fi
-  metrics=$(jq -r '.panels[].targets[] | select(.expr != null) | .expr' "$f" | grep -oE '[a-zA-Z_:][a-zA-Z0-9_:]*\{' | tr -d '{' | sort -u || true)
-  trace_queries=$(jq -r '.panels[].targets[] | select(.query != null) | .query' "$f" || true)
+  targets='[.panels[] | ., (.panels // [])[]] | .[] | (.targets // [])[]'
+  metrics=$(jq -r "$targets | .expr // empty" "$f" | grep -oE '[a-zA-Z_:][a-zA-Z0-9_:]*\{' | tr -d '{' | sort -u || true)
+  trace_queries=$(jq -r "$targets | select(.queryType == \"traceql\") | .query // empty" "$f" || true)
   if [ -z "$metrics" ] && [ -z "$trace_queries" ]; then
     echo "dashboards: $f: no metrics or trace queries"; fail=1
   fi
@@ -43,7 +44,12 @@ for f in "$dir"/*.json; do
     case "$m" in
       weigate_* | http_server_* | outbox_*)
         known "$m" || { echo "dashboards: $f: $m is not a metric of weigate"; fail=1; } ;;
-      kafka_* | envoy_* | istio_* | kube_* | kubelet_* | node_* | container_* | cnpg_* | hubble_* | tempo_*) ;;
+      # Strimzi: JMX Exporter of the brokers (kafka_*, jvm_*, process_*) and Kafka Exporter (kafka_*). Istio: Envoy of
+      # the sidecars and the gateway (envoy_*, istio_*), istiod (pilot_*, galley_*, sidecar_injection_*, go_*). Kubernetes:
+      # kube-state-metrics (kube_*), kubelet (node_*, container_*). Cilium agent (cilium_*) and Hubble (hubble_*).
+      # CloudNativePG (cnpg_*) and its Barman Cloud plugin (barman_cloud_*). Envoy RLS (ratelimit_*). Tempo (tempo_*).
+      kafka_* | jvm_* | process_* | envoy_* | istio_* | pilot_* | galley_* | sidecar_injection_* | go_* | kube_* | kubelet_* | \
+        node_* | container_* | cilium_* | hubble_* | cnpg_* | barman_cloud_* | ratelimit_* | tempo_*) ;;
       *) echo "dashboards: $f: $m has no known source"; fail=1 ;;
     esac
   done

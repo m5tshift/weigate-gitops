@@ -10,8 +10,8 @@ vmalert and Alertmanager in `observability`; OTel Collector (DaemonSet) and Targ
 - Metrics are scraped by the collectors from every ServiceMonitor and PodMonitor (`config/monitors.yaml`, charts).
   Pods with a sidecar are read on the merged istio agent endpoint `:15020/stats/prometheus`.
 - Grafana: `kubectl -n observability port-forward svc/grafana 3000:80`. Dashboards of SRS 4.5.3 (folder Weigate) are JSON
-  files in `config/dashboards/`, provisioned from ConfigMap `grafana-dashboards`; `make dashboards` checks JSON and metric
-  names. Kafka panels stay empty until the Kafka CR has JMX Exporter and Kafka Exporter; Hubble — full stand only.
+  files in `config/dashboards/`, provisioned from ConfigMaps `grafana-dashboards` and `grafana-dashboards-platform`
+  (one ConfigMap holds at most 1 MiB); `make dashboards` checks JSON and metric names. Hubble — full stand only.
 
 | Component | requests | limits |
 |---|---|---|
@@ -43,3 +43,42 @@ bao kv patch -mount=secret alertmanager/telegram telegram-proxy-url=<http://host
 ```
 
 The proxy must allow only HTTP `CONNECT` to `api.telegram.org:443`.
+
+## Dashboards
+
+Components with an official dashboard use it; the Weigate dashboards cover the rest of SRS 4.5.3: application circuit
+breakers, Envoy retries and outlier ejections, Kafka produce/consume latency and consumer lag (Golden signals), 429 and
+Envoy RLS (Gateway and Rate Limiter), blockchain and business metrics.
+
+| Dashboard | File | Source, author | License | ID, revision |
+|---|---|---|---|---|
+| Golden signals | `golden-signals.json` | Weigate | — | — |
+| Gateway and Rate Limiter | `gateway.json` | Weigate | — | — |
+| Blockchain | `chain.json` | Weigate | — | — |
+| Business | `business.json` | Weigate | — | — |
+| Traces | `traces.json` | Weigate | — | — |
+| Istio Mesh Dashboard | `istio-mesh.json` | grafana.com, Istio | Apache-2.0 | 7639, rev. 347 |
+| Istio Service Dashboard | `istio-service.json` | grafana.com, Istio | Apache-2.0 | 7636, rev. 346 |
+| Istio Workload Dashboard | `istio-workload.json` | grafana.com, Istio | Apache-2.0 | 7630, rev. 347 |
+| Istio Control Plane Dashboard | `istio-control-plane.json` | grafana.com, Istio | Apache-2.0 | 7645, rev. 346 |
+| Kubernetes / Views / Global | `k8s-views-global.json` | grafana.com, dotdc (dotdc/grafana-dashboards-kubernetes) | Apache-2.0 | 15757, rev. 46 |
+| Kubernetes / Views / Namespaces | `k8s-views-namespaces.json` | grafana.com, dotdc | Apache-2.0 | 15758, rev. 47 |
+| Kubernetes / Views / Pods | `k8s-views-pods.json` | grafana.com, dotdc | Apache-2.0 | 15760, rev. 42 |
+| Cilium v1.12 Agent Metrics | `cilium-agent.json` | grafana.com, Isovalent (Cilium) | Apache-2.0 | 16611, rev. 1 |
+| Cilium v1.12 Hubble Metrics | `hubble.json` | grafana.com, Isovalent (Cilium) | Apache-2.0 | 16613, rev. 1 |
+| CloudNativePG | `cloudnative-pg.json` | grafana.com, CloudNativePG | Apache-2.0 | 20417, rev. 4 |
+| Strimzi Kafka | `strimzi-kafka.json` | Strimzi, `packaging/examples/metrics/grafana-dashboards/` of strimzi-kafka-operator | Apache-2.0 | tag 1.3.1 |
+| Strimzi Kafka Exporter | `strimzi-kafka-exporter.json` | Strimzi, same directory | Apache-2.0 | tag 1.3.1 |
+
+The official dashboards are adapted to the stand:
+
+- datasource VictoriaMetrics (`victoriametrics`), no `__inputs`/`__requires`, a fixed `uid`; variables `datasource`,
+  `cluster` (one cluster) and those of absent exporters are removed;
+- panels and queries without a metric on the stand are removed: node-exporter, `kubelet_volume_stats_*` (local-path
+  volumes), cAdvisor network, throttling and OOM, Hubble HTTP, IPv6, the CNPG operator, KRaft raft-metrics and some
+  broker metrics that the JMX Exporter rules of the stand do not export. Strimzi KRaft is not imported: without
+  raft-metrics only its JVM panels remain, which Strimzi Kafka shows;
+- names of the stand: counters with `_total`, `machine_*` and node memory and CPU from kube-state-metrics and the kubelet,
+  broker metrics of the JMX Exporter rules of the stand, backups of the Barman Cloud plugin, `POLICY_DENIED` of Hubble,
+  istiod and Cilium without the label selectors of their Helm charts. kube-state-metrics keeps the object labels
+  (`honorLabels`), the Strimzi PodMonitor adds `strimzi_io_cluster`, `strimzi_io_name`, `kubernetes_pod_name`.

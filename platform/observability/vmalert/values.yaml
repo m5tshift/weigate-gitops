@@ -154,7 +154,7 @@ server:
                 runbook_url: https://github.com/m5tshift/weigate/blob/main/docs/runbooks/LatencySLOBurn.md
             - alert: ServiceDown
               expr: >-
-                kube_deployment_status_replicas_available{exported_namespace="apps"} == 0
+                kube_deployment_status_replicas_available{namespace="apps"} == 0
               for: 2m
               labels:
                 severity: critical
