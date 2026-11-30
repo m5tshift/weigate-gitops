@@ -1,6 +1,6 @@
 {
   "uid": "weigate-golden-signals",
-  "title": "Weigate / Golden signals",
+  "title": "Золотые сигналы",
   "tags": [
     "weigate"
   ],
@@ -15,6 +15,7 @@
     "list": [
       {
         "name": "job",
+        "label": "Сервис",
         "type": "query",
         "datasource": {
           "type": "prometheus",
@@ -37,7 +38,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Requests per second by route",
+      "title": "Запросы в секунду по маршрутам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -69,7 +70,7 @@
     },
     {
       "type": "timeseries",
-      "title": "5xx ratio",
+      "title": "Доля 5xx",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -101,7 +102,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Latency p50 / p95 / p99",
+      "title": "Задержка p50 / p95 / p99",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -151,7 +152,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Outbox: pending events and oldest age",
+      "title": "Outbox: события в очереди и возраст старейшего",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -164,7 +165,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum by (job) (outbox_pending{job=~\"$job\"})",
-          "legendFormat": "{{job}} pending"
+          "legendFormat": "{{job}} в очереди"
         },
         {
           "refId": "B",
@@ -173,7 +174,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max by (job) (outbox_oldest_age_seconds{job=~\"$job\"})",
-          "legendFormat": "{{job}} oldest, s"
+          "legendFormat": "{{job}} старейшее, с"
         }
       ],
       "fieldConfig": {
@@ -192,7 +193,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Available replicas",
+      "title": "Доступные реплики",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"

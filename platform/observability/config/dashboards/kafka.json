@@ -1,6 +1,6 @@
 {
   "uid": "weigate-kafka",
-  "title": "Weigate / Kafka",
+  "title": "Kafka",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Produce latency p99",
+      "title": "Задержка записи p99",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Consume (fetch) latency p99",
+      "title": "Задержка чтения (fetch) p99",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -84,7 +84,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Consumer lag",
+      "title": "Отставание консьюмеров",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -116,7 +116,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Under-replicated partitions",
+      "title": "Недореплицированные партиции",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -129,7 +129,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(kafka_server_replicamanager_underreplicatedpartitions{})",
-          "legendFormat": "brokers"
+          "legendFormat": "брокеры"
         },
         {
           "refId": "B",
@@ -138,7 +138,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(kafka_topic_partition_under_replicated_partition{})",
-          "legendFormat": "exporter"
+          "legendFormat": "экспортер"
         }
       ],
       "fieldConfig": {

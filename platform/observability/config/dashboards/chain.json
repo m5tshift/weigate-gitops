@@ -1,6 +1,6 @@
 {
   "uid": "weigate-chain",
-  "title": "Weigate / Blockchain",
+  "title": "Блокчейн",
   "tags": [
     "weigate"
   ],
@@ -27,7 +27,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Node head and chain-watcher cursor",
+      "title": "Голова ноды и курсор chain-watcher",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -40,7 +40,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max(weigate_chain_head_block{})",
-          "legendFormat": "node head"
+          "legendFormat": "голова ноды"
         },
         {
           "refId": "B",
@@ -68,7 +68,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Lag, blocks",
+      "title": "Отставание, блоки",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -81,7 +81,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max(weigate_chain_head_block{}) - max(weigate_chain_cursor_block{})",
-          "legendFormat": "lag"
+          "legendFormat": "отставание"
         }
       ],
       "fieldConfig": {
@@ -100,7 +100,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Reorgs by depth",
+      "title": "Реорганизации по глубине",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -113,7 +113,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum by (depth) (increase(weigate_chain_reorgs_total{}[5m]))",
-          "legendFormat": "depth {{depth}}"
+          "legendFormat": "глубина {{depth}}"
         }
       ],
       "fieldConfig": {
@@ -132,7 +132,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Reading stopped (reorg too deep)",
+      "title": "Чтение остановлено (слишком глубокий reorg)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -145,7 +145,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max(weigate_chain_reorg_too_deep{})",
-          "legendFormat": "too deep"
+          "legendFormat": "слишком глубокий"
         }
       ],
       "fieldConfig": {
@@ -164,7 +164,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Time to N confirmations (estimate from block rate)",
+      "title": "Время до N подтверждений (оценка по скорости блоков)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -177,7 +177,7 @@
             "uid": "victoriametrics"
           },
           "expr": "$confirmations / sum(rate(weigate_chain_blocks_processed_total{}[5m]))",
-          "legendFormat": "N confirmations"
+          "legendFormat": "N подтверждений"
         }
       ],
       "fieldConfig": {
@@ -196,7 +196,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Transfer delay p95 (block to publish)",
+      "title": "Задержка перевода p95 (от блока до публикации)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
