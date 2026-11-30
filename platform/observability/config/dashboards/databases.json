@@ -1,6 +1,6 @@
 {
   "uid": "weigate-databases",
-  "title": "Базы данных (PostgreSQL)",
+  "title": "Databases (PostgreSQL)",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "PostgreSQL: подключения по кластерам",
+      "title": "PostgreSQL: connections by cluster",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "PostgreSQL: транзакции в секунду (commit / rollback)",
+      "title": "PostgreSQL: transactions per second (commits / rollbacks)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -93,7 +93,7 @@
     },
     {
       "type": "timeseries",
-      "title": "PostgreSQL: доля попаданий в буферный кэш",
+      "title": "PostgreSQL: buffer cache hit ratio",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -127,7 +127,7 @@
     },
     {
       "type": "timeseries",
-      "title": "PostgreSQL: размер базы данных",
+      "title": "PostgreSQL: database size",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -159,7 +159,7 @@
     },
     {
       "type": "timeseries",
-      "title": "PostgreSQL: взаимные блокировки (15 мин)",
+      "title": "PostgreSQL: deadlocks (15 min)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -191,7 +191,7 @@
     },
     {
       "type": "timeseries",
-      "title": "PostgreSQL: отставание репликации",
+      "title": "PostgreSQL: replication lag",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"

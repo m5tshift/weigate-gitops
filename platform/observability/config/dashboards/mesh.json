@@ -1,6 +1,6 @@
 {
   "uid": "weigate-mesh",
-  "title": "Mesh и Circuit Breaker",
+  "title": "Mesh and Circuit Breaker",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Outlier detection: исключённые хосты",
+      "title": "Outlier detection: ejected hosts",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Повторы в секунду",
+      "title": "Retries per second",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -84,7 +84,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Состояние Circuit Breaker (0 — закрыт, 1 — полуоткрыт, 2 — открыт)",
+      "title": "Circuit Breaker state (0 closed, 1 half-open, 2 open)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -116,7 +116,7 @@
     },
     {
       "type": "timeseries",
-      "title": "5xx в mesh",
+      "title": "5xx in the mesh",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"

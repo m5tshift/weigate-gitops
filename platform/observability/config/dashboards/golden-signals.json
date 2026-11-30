@@ -1,6 +1,6 @@
 {
   "uid": "weigate-golden-signals",
-  "title": "Золотые сигналы",
+  "title": "Golden signals",
   "tags": [
     "weigate"
   ],
@@ -15,7 +15,6 @@
     "list": [
       {
         "name": "job",
-        "label": "Сервис",
         "type": "query",
         "datasource": {
           "type": "prometheus",
@@ -38,7 +37,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Запросы в секунду по маршрутам",
+      "title": "Requests per second by route",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -70,7 +69,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Доля 5xx",
+      "title": "5xx ratio",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -102,7 +101,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Задержка p50 / p95 / p99",
+      "title": "Latency p50 / p95 / p99",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -152,7 +151,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Outbox: события в очереди и возраст старейшего",
+      "title": "Outbox: pending events and oldest age",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -165,7 +164,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum by (job) (outbox_pending{job=~\"$job\"})",
-          "legendFormat": "{{job}} в очереди"
+          "legendFormat": "{{job}} pending"
         },
         {
           "refId": "B",
@@ -174,7 +173,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max by (job) (outbox_oldest_age_seconds{job=~\"$job\"})",
-          "legendFormat": "{{job}} старейшее, с"
+          "legendFormat": "{{job}} oldest, s"
         }
       ],
       "fieldConfig": {
@@ -193,7 +192,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Доступные реплики",
+      "title": "Available replicas",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"

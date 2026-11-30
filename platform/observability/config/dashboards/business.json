@@ -1,6 +1,6 @@
 {
   "uid": "weigate-business",
-  "title": "Бизнес-метрики",
+  "title": "Business",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Счета по статусам в минуту",
+      "title": "Invoices by status per minute",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -61,7 +61,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Конверсия NEW → PAID (1 ч)",
+      "title": "Conversion NEW to PAID (1 h)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -74,7 +74,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(increase(weigate_invoice_transitions_total{type=\"invoice.paid\"}[1h])) / sum(increase(weigate_invoices_created_total{}[1h]))",
-          "legendFormat": "конверсия"
+          "legendFormat": "conversion"
         }
       ],
       "fieldConfig": {
@@ -93,7 +93,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Доля EXPIRED (15 мин)",
+      "title": "EXPIRED share (15 min)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -106,7 +106,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(increase(weigate_invoice_transitions_total{type=\"invoice.expired\"}[15m])) / sum(increase(weigate_invoice_transitions_total{type=~\"invoice.expired|invoice.paid\"}[15m]))",
-          "legendFormat": "доля EXPIRED"
+          "legendFormat": "expired"
         }
       ],
       "fieldConfig": {
@@ -125,7 +125,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Возраст курса",
+      "title": "Rate age",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -157,7 +157,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Глубина DLQ вебхуков",
+      "title": "Webhook DLQ depth",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -189,7 +189,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Расхождения сверки",
+      "title": "Reconciliation mismatches",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -202,7 +202,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max(weigate_reconciliation_mismatches{})",
-          "legendFormat": "расхождения"
+          "legendFormat": "mismatches"
         }
       ],
       "fieldConfig": {
