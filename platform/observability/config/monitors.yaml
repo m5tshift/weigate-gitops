@@ -1,7 +1,9 @@
 # Scrape targets of the OTel Collector, read by the OTel Target Allocator (SRS 4.5.1, 4.5.3).
 # Pods with a sidecar: mTLS STRICT rejects plaintext scrapes of the application port, so the merged endpoint of the
 # istio agent is read instead (:15020/stats/prometheus, outside mTLS). It serves Envoy and agent metrics and, for pods
-# with prometheus.io/port and prometheus.io/path annotations, the application metrics too.
+# with prometheus.io/port and prometheus.io/path annotations, the application metrics too. Application metrics are
+# dropped here: services push them over OTLP with job = service name (a scrape would carry job = this monitor and
+# duplicate every series).
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
@@ -20,6 +22,10 @@ spec:
         - sourceLabels: [__meta_kubernetes_pod_ip]
           targetLabel: __address__
           replacement: $1:15020
+      metricRelabelings:
+        - sourceLabels: [__name__]
+          regex: (http_server_.*|outbox_.*|weigate_.*)
+          action: drop
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
