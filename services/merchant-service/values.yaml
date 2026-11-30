@@ -63,4 +63,7 @@ env:
   # SRS 4.1.4: payment tolerance 0..5 %, 1 % by default (basis points).
   TOLERANCE_DEFAULT_BPS: "100"
   TOLERANCE_MAX_BPS: "500"
+  # SRS 4.1.10: a webhook URL is https, except for in-mesh endpoints, where Istio gives mTLS (SRS 4.1.9):
+  # merchant-mock listens on plain http.
+  WEBHOOK_HTTP_HOSTS: merchant-mock.apps.svc.cluster.local
   LOG_LEVEL: info
