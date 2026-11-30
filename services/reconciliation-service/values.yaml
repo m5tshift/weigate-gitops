@@ -60,8 +60,8 @@ mongodb:
   enabled: true
   uri: mongodb://mongodb-rs0.data.svc:27017/?replicaSet=rs0
   username: reconciliation-service
-  database: reconciliation
-  authSource: reconciliation
+  database: reconciliation_service
+  authSource: reconciliation_service
   password:
     secret: mongodb
     key: password
