@@ -1,6 +1,7 @@
 # Values for opentelemetry-collector in DaemonSet mode (SRS 4.5.1, 6.2). Services send OTLP/HTTP
 # (metrics, traces and logs) to otel-collector.kube-system:4318; the OTLP metrics reach VictoriaMetrics through
-# prometheusremotewrite with job = service.name (dashboards and alerts group by job); each collector also tails the pod logs of its node and scrapes the targets
+# prometheusremotewrite with job = service.name (dashboards and alerts group by job) and instance = the pod name (the
+# transform/instance processor: replicas of a service must not overwrite one series); each collector also tails the pod logs of its node and scrapes the targets
 # the Target Allocator gives it. Out: metrics to VictoriaMetrics, logs to VictoriaLogs, traces to Tempo.
 mode: daemonset
 fullnameOverride: otel-collector
@@ -44,13 +45,15 @@ config:
         endpoint: http://otel-target-allocator-ta
         interval: 30s
         collector_id: ${env:K8S_POD_NAME}
-    # Volume usage for PVCAlmostFull (SRS 4.5.4): the kubelet of the own node, only kubelet_volume_stats_*.
+    # Disk usage for PVCAlmostFull (SRS 4.5.4): cAdvisor of the kubelet of the own node, only the block devices of the
+    # node (local-path volumes are directories of the data disk: the kubelet has no kubelet_volume_stats_* for hostPath).
     # The Talos kubelet certificate is self-signed.
     prometheus/kubelet:
       config:
         scrape_configs:
-          - job_name: kubelet
+          - job_name: kubelet-cadvisor
             scheme: https
+            metrics_path: /metrics/cadvisor
             scrape_interval: 30s
             authorization:
               credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
@@ -58,9 +61,11 @@ config:
               insecure_skip_verify: true
             static_configs:
               - targets: ["${env:K8S_NODE_IP}:10250"]
+                labels:
+                  node: "${env:K8S_NODE_NAME}"
             metric_relabel_configs:
-              - source_labels: [__name__]
-                regex: kubelet_volume_stats_.*
+              - source_labels: [__name__, id, device]
+                regex: container_fs_(usage|limit)_bytes;/;/dev/(sd|vd|nvme).*
                 action: keep
           - job_name: kubelet-resource
             scheme: https
@@ -78,6 +83,16 @@ config:
               - source_labels: [__name__]
                 regex: (node|container)_(cpu_usage_seconds_total|memory_working_set_bytes)
                 action: keep
+  processors:
+    # OTLP metrics of the services carry no service.instance.id: without it the replicas of a service become one series
+    # and overwrite each other. The pod name (k8s_attributes runs first) becomes the label instance.
+    transform/instance:
+      metric_statements:
+        - context: resource
+          statements:
+            - >-
+              set(attributes["service.instance.id"], attributes["k8s.pod.name"])
+              where attributes["service.instance.id"] == nil and attributes["k8s.pod.name"] != nil
   exporters:
     prometheusremotewrite:
       endpoint: http://victoria-metrics.observability:8428/api/v1/write
@@ -91,7 +106,7 @@ config:
     pipelines:
       metrics:
         receivers: [otlp, prometheus, prometheus/kubelet]
-        processors: [memory_limiter, batch]
+        processors: [memory_limiter, transform/instance, batch]
         exporters: [prometheusremotewrite]
       logs:
         receivers: [otlp]
@@ -104,7 +119,7 @@ config:
 resources:
   requests:
     cpu: 50m
-    memory: 96Mi
+    memory: 160Mi
   limits:
     cpu: 500m
-    memory: 192Mi
+    memory: 320Mi

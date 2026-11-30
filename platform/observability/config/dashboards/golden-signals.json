@@ -204,7 +204,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "kube_deployment_status_replicas_available{namespace=\"apps\"}",
+          "expr": "kube_deployment_status_replicas_available{exported_namespace=\"apps\"}",
           "legendFormat": "{{deployment}}"
         }
       ],
