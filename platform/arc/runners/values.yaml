@@ -40,9 +40,10 @@ template:
           capabilities:
             drop: [ALL]
         resources:
+          # Peak working set of a build job over 3 days: 280Mi; requests are what fits on a node (SRS 6.2).
           requests:
-            cpu: 250m
-            memory: 512Mi
+            cpu: 100m
+            memory: 192Mi
           limits:
             cpu: "1"
             memory: 1Gi
@@ -62,9 +63,10 @@ template:
           appArmorProfile:
             type: Unconfined
         resources:
+          # Peak working set over 3 days: 1074Mi, idle 30Mi; the limit covers the peak, the request is the average.
           requests:
             cpu: 250m
-            memory: 512Mi
+            memory: 320Mi
           limits:
             cpu: "1"
             memory: 1536Mi
