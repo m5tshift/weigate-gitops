@@ -438,8 +438,8 @@
     },
     {
       "type": "stat",
-      "title": "Webhook DLQ depth",
-      "description": "Messages in topic webhook.dlq: webhooks that failed every retry (alert WebhookDLQGrowing).",
+      "title": "Webhook DLQ: new for period",
+      "description": "Messages added to webhook.dlq over the selected time range (webhooks that failed every retry; alert WebhookDLQGrowing). Not a backlog: the replay tool reads the topic without a consumer group and commits no offsets, so the topic keeps replayed messages.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -451,8 +451,8 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(kafka_topic_partition_current_offset{topic=\"webhook.dlq\"}) - sum(kafka_topic_partition_oldest_offset{topic=\"webhook.dlq\"})",
-          "legendFormat": "Webhook DLQ depth"
+          "expr": "sum(increase(kafka_topic_partition_current_offset{topic=\"webhook.dlq\"}[$__range]))",
+          "legendFormat": "Webhook DLQ: new for period"
         }
       ],
       "fieldConfig": {
@@ -1575,8 +1575,8 @@
     },
     {
       "type": "timeseries",
-      "title": "DLQ depth",
-      "description": "Messages in topic webhook.dlq (Kafka Exporter).",
+      "title": "DLQ inflow per 5 min",
+      "description": "Messages added to webhook.dlq per 5 minutes (Kafka Exporter). Not a backlog: replayed messages stay in the topic.",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -1588,7 +1588,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(kafka_topic_partition_current_offset{topic=\"webhook.dlq\"}) - sum(kafka_topic_partition_oldest_offset{topic=\"webhook.dlq\"})",
+          "expr": "sum(increase(kafka_topic_partition_current_offset{topic=\"webhook.dlq\"}[5m]))",
           "legendFormat": "webhook.dlq"
         }
       ],
