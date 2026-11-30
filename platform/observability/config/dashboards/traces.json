@@ -1,6 +1,6 @@
 {
   "uid": "weigate-traces",
-  "title": "Weigate / Traces",
+  "title": "Трейсы",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Spans received per second",
+      "title": "Спаны в секунду",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -33,7 +33,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(rate(tempo_distributor_spans_received_total{}[1m]))",
-          "legendFormat": "spans/s"
+          "legendFormat": "спаны/с"
         }
       ],
       "fieldConfig": {
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Trace bytes received per second",
+      "title": "Байт трейсов в секунду",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -65,7 +65,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(rate(tempo_distributor_bytes_received_total{}[1m]))",
-          "legendFormat": "bytes/s"
+          "legendFormat": "байт/с"
         }
       ],
       "fieldConfig": {
@@ -84,7 +84,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Active live traces in ingester",
+      "title": "Активные трейсы в ingester",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -97,7 +97,7 @@
             "uid": "victoriametrics"
           },
           "expr": "max(tempo_ingester_live_traces{})",
-          "legendFormat": "live traces"
+          "legendFormat": "активные трейсы"
         }
       ],
       "fieldConfig": {
@@ -116,7 +116,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Failed flushes per second",
+      "title": "Неудачные сбросы в секунду",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -129,7 +129,7 @@
             "uid": "victoriametrics"
           },
           "expr": "sum(rate(tempo_ingester_failed_flushes_total{}[5m]))",
-          "legendFormat": "failed flushes/s"
+          "legendFormat": "неудачные сбросы/с"
         }
       ],
       "fieldConfig": {
@@ -148,7 +148,7 @@
     },
     {
       "type": "table",
-      "title": "Error traces",
+      "title": "Трейсы с ошибками",
       "datasource": {
         "type": "tempo",
         "uid": "tempo"
@@ -180,7 +180,7 @@
     },
     {
       "type": "table",
-      "title": "Slow traces (> 300 ms)",
+      "title": "Медленные трейсы (> 300 мс)",
       "datasource": {
         "type": "tempo",
         "uid": "tempo"
@@ -212,7 +212,7 @@
     },
     {
       "type": "table",
-      "title": "Recent traces",
+      "title": "Последние трейсы",
       "datasource": {
         "type": "tempo",
         "uid": "tempo"

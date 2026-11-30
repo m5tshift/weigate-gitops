@@ -1,6 +1,6 @@
 {
   "uid": "weigate-infrastructure",
-  "title": "Weigate / Infrastructure and Hubble",
+  "title": "Инфраструктура и Hubble",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Pods by phase",
+      "title": "Поды по фазам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Container restarts (15 min)",
+      "title": "Перезапуски контейнеров (15 мин)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -84,7 +84,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Volume usage",
+      "title": "Занятость томов",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -116,7 +116,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Hubble: flows by verdict",
+      "title": "Hubble: потоки по вердиктам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -148,7 +148,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Hubble: drops by reason",
+      "title": "Hubble: отбрасывания по причинам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -180,7 +180,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Hubble: DNS queries and HTTP requests",
+      "title": "Hubble: DNS-запросы и HTTP-запросы",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -221,7 +221,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Node memory usage (working set vs allocatable)",
+      "title": "Память узлов (working set и доступная)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -234,7 +234,7 @@
             "uid": "victoriametrics"
           },
           "expr": "node_memory_working_set_bytes{}",
-          "legendFormat": "{{node}} used"
+          "legendFormat": "{{node}} занято"
         },
         {
           "refId": "B",
@@ -243,7 +243,7 @@
             "uid": "victoriametrics"
           },
           "expr": "kube_node_status_allocatable{resource=\"memory\"}",
-          "legendFormat": "{{node}} allocatable"
+          "legendFormat": "{{node}} доступно"
         }
       ],
       "fieldConfig": {
@@ -262,7 +262,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Node CPU usage (cores)",
+      "title": "CPU узлов (ядра)",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -294,7 +294,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Memory usage by namespace",
+      "title": "Память по неймспейсам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"

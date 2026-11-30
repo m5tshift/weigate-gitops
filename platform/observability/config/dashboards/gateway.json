@@ -1,6 +1,6 @@
 {
   "uid": "weigate-gateway",
-  "title": "Weigate / Gateway and Rate Limiter",
+  "title": "Шлюз и ограничение частоты",
   "tags": [
     "weigate"
   ],
@@ -20,7 +20,7 @@
   "panels": [
     {
       "type": "timeseries",
-      "title": "Requests per second by route",
+      "title": "Запросы в секунду по маршрутам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -52,7 +52,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Responses by code",
+      "title": "Ответы по кодам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -84,7 +84,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Rate Limiter: 429 by route",
+      "title": "Ограничение частоты: 429 по маршрутам",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
@@ -116,7 +116,7 @@
     },
     {
       "type": "timeseries",
-      "title": "Rate Limiter: 429 share",
+      "title": "Ограничение частоты: доля 429",
       "datasource": {
         "type": "prometheus",
         "uid": "victoriametrics"
