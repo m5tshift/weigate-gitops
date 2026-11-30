@@ -82,3 +82,7 @@ The official dashboards are adapted to the stand:
   broker metrics of the JMX Exporter rules of the stand, backups of the Barman Cloud plugin, `POLICY_DENIED` of Hubble,
   istiod and Cilium without the label selectors of their Helm charts. kube-state-metrics keeps the object labels
   (`honorLabels`), the Strimzi PodMonitor adds `strimzi_io_cluster`, `strimzi_io_name`, `kubernetes_pod_name`.
+- every dashboard has `timezone: browser`;
+- Strimzi Kafka Exporter: broker panels (partitions at and under minimum ISR) are filtered by `strimzi_io_cluster` instead of `topic` (the JMX metrics have no topic label), top-row counters end with `or vector(0)` to show 0 without events;
+- CloudNativePG: Health utilisation is taken against container limits of `postgres` (requests of the stand are lower than the real usage, so the tile showed `Data Loss`); the Backups panel shows the recovery window (`time() - first_recoverability_point`) instead of the date, because a flat date series gets a 1970-2080 axis; the value mapping of the operator panel is removed (the axis label `No Ready pods` appeared at 0);
+- Istio Mesh: HTTP/gRPC Workloads has no Service column (the label broke the merge of the queries) and hides workloads without requests (rows `unknown` with 0 req/s and a red success rate).

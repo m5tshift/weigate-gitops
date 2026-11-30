@@ -6651,7 +6651,7 @@
       "30d"
     ]
   },
-  "timezone": "utc",
+  "timezone": "browser",
   "title": "Cilium v1.12 Agent Metrics",
   "uid": "cilium-agent",
   "version": 1

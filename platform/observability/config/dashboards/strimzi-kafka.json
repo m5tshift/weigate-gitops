@@ -3112,7 +3112,7 @@
       "30d"
     ]
   },
-  "timezone": "",
+  "timezone": "browser",
   "title": "Strimzi Kafka",
   "uid": "strimzi-kafka",
   "version": 4,
