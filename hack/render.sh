@@ -52,15 +52,17 @@ for dir in platform/istio/mesh platform/observability/config platform/cnpg/clust
 done
 
 # CNPG profiles: the minimal stand has 1 instance and no backups (SRS 6.4); the full one has 3 clusters with 2 instances,
-# Barman Cloud with retention 7d and a ScheduledBackup each (SRS 4.1.6).
-clusters() { yq -N 'select(.kind == "Cluster") | [.metadata.name, .spec.instances, .spec.backup.retentionPolicy // "none"] | join(" ")' "$1" | sed '/^$/d'; }
-bad=$(clusters "$out/cnpg-clusters.yaml" | grep -v ' 1 none$' || true)
+# the Barman Cloud plugin (ObjectStore with retention 7d) and a ScheduledBackup each (SRS 4.1.6).
+clusters() { yq -N 'select(.kind == "Cluster") | [.metadata.name, .spec.instances, (.spec.plugins // [] | map(select(.name == "barman-cloud.cloudnative-pg.io" and .isWALArchiver and .parameters.barmanObjectName == "pg-backups")) | length), (.spec.backup // "none")] | join(" ")' "$1" | sed '/^$/d'; }
+bad=$(clusters "$out/cnpg-clusters.yaml" | grep -v ' 1 0 none$' || true)
 [ -z "$bad" ] || { echo "render: cnpg-clusters: want 1 instance and no backup: $bad"; fail=1; }
 full=$(clusters "$out/cnpg-full.yaml")
-[ "$(grep -c ' 2 7d$' <<<"$full")" = 3 ] && [ "$(wc -l <<<"$full")" -eq 3 ] \
-  || { echo "render: cnpg-full: want 3 clusters with 2 instances and backup 7d: $full"; fail=1; }
-backups=$(yq -N 'select(.kind == "ScheduledBackup") | .spec.cluster.name' "$out/cnpg-full.yaml" | sed '/^$/d' | sort | tr '\n' ' ')
-[ "$backups" = "invoice-pg ledger-pg merchant-pg " ] || { echo "render: cnpg-full: ScheduledBackup for '$backups'"; fail=1; }
+[ "$(grep -c ' 2 1 none$' <<<"$full")" = 3 ] && [ "$(wc -l <<<"$full")" -eq 3 ] \
+  || { echo "render: cnpg-full: want 3 clusters with 2 instances and the Barman Cloud plugin as WAL archiver: $full"; fail=1; }
+backups=$(yq -N 'select(.kind == "ScheduledBackup" and .spec.method == "plugin" and .spec.pluginConfiguration.name == "barman-cloud.cloudnative-pg.io") | .spec.cluster.name' "$out/cnpg-full.yaml" | sed '/^$/d' | sort | tr '\n' ' ')
+[ "$backups" = "invoice-pg ledger-pg merchant-pg " ] || { echo "render: cnpg-full: ScheduledBackup (plugin) for '$backups'"; fail=1; }
+store=$(yq -N 'select(.kind == "ObjectStore") | [.metadata.name, .spec.retentionPolicy, .spec.configuration.destinationPath] | join(" ")' "$out/cnpg-full.yaml" | sed '/^$/d')
+[ "$store" = "pg-backups 7d s3://pg-backups/" ] || { echo "render: cnpg-full: ObjectStore: $store"; fail=1; }
 
 # MongoDB profiles: the minimal stand has 1 member, no backups and one user (SRS 6.4); the full one has 3 members of 768Mi,
 # PBM daily at 03:00 with keep 7 and three users (SRS 4.1.6, 6.2).

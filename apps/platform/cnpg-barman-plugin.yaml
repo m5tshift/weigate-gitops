@@ -1,0 +1,41 @@
+# Wave 2: Barman Cloud plugin of CloudNativePG (SRS 4.1.6). Upstream chart plugin-barman-cloud 0.9.0 (plugin v0.16.0).
+# After the operator and cert-manager (wave 1): the chart brings the ObjectStore CRD and the mTLS certificates for the operator.
+# Runs in data: the operator looks for the plugin Service in its own namespace.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cnpg-barman-plugin
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: weigate
+  sources:
+    - repoURL: https://cloudnative-pg.github.io/charts
+      chart: plugin-barman-cloud
+      targetRevision: 0.9.0
+      helm:
+        releaseName: barman
+        valueFiles:
+          - $values/platform/cnpg/barman-plugin/values.yaml
+    - repoURL: https://github.com/m5tshift/weigate-gitops
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: data
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+      - SkipDryRunOnMissingResource=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 10s
+        factor: 2
+        maxDuration: 3m
