@@ -1,0 +1,12 @@
+# Values for the upstream plugin-barman-cloud chart (SRS 4.1.6, 6.2): the CNPG-I plugin that archives WAL and
+# takes base backups of the PostgreSQL clusters; the minimal PostgreSQL image has no barman-cloud-* tools.
+# Runs in data next to the operator: the operator finds the plugin Service in its own namespace.
+replicaCount: 1
+
+resources:
+  requests:
+    cpu: 20m
+    memory: 48Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi
