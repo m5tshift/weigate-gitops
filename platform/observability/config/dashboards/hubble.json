@@ -2632,7 +2632,7 @@
       "30d"
     ]
   },
-  "timezone": "",
+  "timezone": "browser",
   "title": "Cilium v1.12 Hubble Metrics",
   "uid": "cilium-hubble",
   "version": 1,

@@ -2227,7 +2227,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "",
+  "timezone": "browser",
   "title": "Kubernetes / Views / Pods",
   "uid": "k8s-views-pods",
   "version": 42,

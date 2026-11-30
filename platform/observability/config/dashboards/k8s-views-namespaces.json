@@ -1714,7 +1714,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "",
+  "timezone": "browser",
   "title": "Kubernetes / Views / Namespaces",
   "uid": "k8s-views-namespaces",
   "version": 47,

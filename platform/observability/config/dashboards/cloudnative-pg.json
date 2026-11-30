@@ -592,7 +592,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"$namespace\", pod=~\"$instances\"}[2m])) / sum(kube_pod_container_resource_requests{namespace=\"$namespace\", resource=\"cpu\", pod=~\"$instances\"})",
+          "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"$namespace\", container=\"postgres\", pod=~\"$instances\"}[2m])) / sum(kube_pod_container_resource_limits{namespace=\"$namespace\", resource=\"cpu\", container=\"postgres\", pod=~\"$instances\"})",
           "format": "time_series",
           "instant": true,
           "intervalFactor": 2,
@@ -682,7 +682,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\", container!=\"\", pod=~\"$instances\"}) / sum(max by(pod) (kube_pod_container_resource_requests{namespace=\"$namespace\", resource=\"memory\", pod=~\"$instances\"}))",
+          "expr": "sum(container_memory_working_set_bytes{namespace=\"$namespace\", container=\"postgres\", pod=~\"$instances\"}) / sum(max by(pod) (kube_pod_container_resource_limits{namespace=\"$namespace\", resource=\"memory\", container=\"postgres\", pod=~\"$instances\"}))",
           "format": "time_series",
           "instant": true,
           "intervalFactor": 2,
@@ -1075,7 +1075,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "(sum(rate(container_cpu_usage_seconds_total{namespace=\"$namespace\", pod=~\"$instances\"}[2m])) / sum(kube_pod_container_resource_requests{namespace=\"$namespace\", resource=\"cpu\", pod=~\"$instances\"}))",
+          "expr": "(sum(rate(container_cpu_usage_seconds_total{namespace=\"$namespace\", container=\"postgres\", pod=~\"$instances\"}[2m])) / sum(kube_pod_container_resource_limits{namespace=\"$namespace\", resource=\"cpu\", container=\"postgres\", pod=~\"$instances\"}))",
           "hide": false,
           "legendFormat": "CPU",
           "range": true,
@@ -1087,7 +1087,7 @@
             "uid": "victoriametrics"
           },
           "editorMode": "code",
-          "expr": "(sum(container_memory_working_set_bytes{namespace=\"$namespace\", container!=\"\", pod=~\"$instances\"}) / sum(max by(pod) (kube_pod_container_resource_requests{namespace=\"$namespace\", resource=\"memory\", pod=~\"$instances\"})))",
+          "expr": "(sum(container_memory_working_set_bytes{namespace=\"$namespace\", container=\"postgres\", pod=~\"$instances\"}) / sum(max by(pod) (kube_pod_container_resource_limits{namespace=\"$namespace\", resource=\"memory\", container=\"postgres\", pod=~\"$instances\"})))",
           "hide": false,
           "instant": false,
           "legendFormat": "Memory",
@@ -6739,7 +6739,7 @@
                   }
                 ]
               },
-              "unit": "dateTimeAsIso",
+              "unit": "s",
               "unitScale": true
             },
             "overrides": []
@@ -6770,15 +6770,16 @@
                 "uid": "victoriametrics"
               },
               "exemplar": true,
-              "expr": "barman_cloud_cloudnative_pg_io_first_recoverability_point{namespace=~\"$namespace\", pod=~\"$instances\"}*1000 > 0",
+              "expr": "time() - barman_cloud_cloudnative_pg_io_first_recoverability_point{namespace=~\"$namespace\", pod=~\"$instances\"} > 0",
               "format": "time_series",
               "interval": "",
               "legendFormat": "{{pod}}",
               "refId": "A"
             }
           ],
-          "title": "First Recoverability Point",
-          "type": "timeseries"
+          "title": "Recovery window",
+          "type": "timeseries",
+          "description": "Time since the first recoverability point of the Barman Cloud backups."
         }
       ],
       "targets": [
@@ -7296,7 +7297,7 @@
               },
               "editorMode": "code",
               "exemplar": false,
-              "expr": "sum(kube_pod_status_ready{pod=~\"cnpg-cloudnative-pg-.+\", condition=\"true\"})",
+              "expr": "sum(kube_pod_status_ready{pod=~\"cnpg-cloudnative-pg-.+\", condition=\"true\"}) or vector(0)",
               "hide": false,
               "instant": true,
               "legendFormat": "Ready Operator Pods",
@@ -7349,18 +7350,7 @@
                   "mode": "off"
                 }
               },
-              "mappings": [
-                {
-                  "options": {
-                    "0": {
-                      "color": "red",
-                      "index": 0,
-                      "text": "No Ready pods"
-                    }
-                  },
-                  "type": "value"
-                }
-              ],
+              "mappings": [],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -7520,7 +7510,7 @@
   "timepicker": {
     "nowDelay": ""
   },
-  "timezone": "",
+  "timezone": "browser",
   "title": "CloudNativePG",
   "uid": "cloudnative-pg",
   "version": 4,

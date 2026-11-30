@@ -820,7 +820,7 @@
     "from": "now-30m",
     "to": "now"
   },
-  "timezone": "utc",
+  "timezone": "browser",
   "title": "Istio Control Plane Dashboard",
   "uid": "istio-control-plane",
   "gnetId": 7645,

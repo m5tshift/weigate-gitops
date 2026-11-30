@@ -408,7 +408,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(kafka_topic_partition_under_replicated_partition{topic=~\"$topic\", namespace=~\"$kubernetes_namespace\"})",
+          "expr": "sum(kafka_topic_partition_under_replicated_partition{topic=~\"$topic\", namespace=~\"$kubernetes_namespace\"}) or vector(0)",
           "format": "time_series",
           "intervalFactor": 1,
           "refId": "A"
@@ -491,7 +491,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(kafka_server_replicamanager_atminisrpartitioncount{topic=~\"$topic\", namespace=~\"$kubernetes_namespace\"})",
+          "expr": "sum(kafka_server_replicamanager_atminisrpartitioncount{namespace=~\"$kubernetes_namespace\", strimzi_io_cluster=\"$strimzi_cluster_name\"}) or vector(0)",
           "format": "time_series",
           "intervalFactor": 1,
           "refId": "A"
@@ -574,7 +574,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(kafka_server_replicamanager_underminisrpartitioncount{topic=~\"$topic\", namespace=~\"$kubernetes_namespace\"})",
+          "expr": "sum(kafka_server_replicamanager_underminisrpartitioncount{namespace=~\"$kubernetes_namespace\", strimzi_io_cluster=\"$strimzi_cluster_name\"}) or vector(0)",
           "format": "time_series",
           "intervalFactor": 1,
           "refId": "A"

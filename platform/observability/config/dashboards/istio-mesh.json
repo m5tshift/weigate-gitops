@@ -386,22 +386,6 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "destination_service"
-            },
-            "properties": [
-              {
-                "id": "displayName",
-                "value": "Service"
-              },
-              {
-                "id": "custom.minWidth",
-                "value": 400
-              }
-            ]
-          },
-          {
-            "matcher": {
-              "id": "byName",
               "options": "destination_workload_namespace"
             },
             "properties": [
@@ -451,7 +435,7 @@
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "label_join(sum by (destination_workload,destination_workload_namespace,destination_service) (rate(istio_requests_total{reporter=~\"source|waypoint\"}[$__rate_interval])), \"destination_workload_var\", \".\", \"destination_workload\", \"destination_workload_namespace\")",
+          "expr": "label_join(sum by (destination_workload,destination_workload_namespace) (rate(istio_requests_total{reporter=~\"source|waypoint\"}[$__rate_interval])) > 0, \"destination_workload_var\", \".\", \"destination_workload\", \"destination_workload_namespace\")",
           "format": "table",
           "instant": true,
           "legendFormat": "{{ destination_workload}}.{{ destination_workload_namespace }}",
@@ -730,7 +714,7 @@
     "from": "now-30m",
     "to": "now"
   },
-  "timezone": "utc",
+  "timezone": "browser",
   "title": "Istio Mesh Dashboard",
   "uid": "istio-mesh",
   "gnetId": 7639,

@@ -1874,7 +1874,7 @@
     "to": "now"
   },
   "timepicker": {},
-  "timezone": "",
+  "timezone": "browser",
   "title": "Kubernetes / Views / Global",
   "uid": "k8s-views-global",
   "version": 46,

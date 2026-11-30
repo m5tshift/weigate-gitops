@@ -3051,7 +3051,7 @@
       "30d"
     ]
   },
-  "timezone": "",
+  "timezone": "browser",
   "title": "Istio Workload Dashboard",
   "version": 1,
   "weekStart": "",

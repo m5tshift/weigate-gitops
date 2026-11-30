@@ -2151,5 +2151,6 @@
         "h": 8
       }
     }
-  ]
+  ],
+  "timezone": "browser"
 }

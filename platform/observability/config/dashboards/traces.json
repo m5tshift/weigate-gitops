@@ -932,5 +932,6 @@
         "h": 9
       }
     }
-  ]
+  ],
+  "timezone": "browser"
 }
