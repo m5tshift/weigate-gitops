@@ -2,7 +2,7 @@
 image:
   repository: ghcr.io/m5tshift/weigate/payer-sim
   # Updated by CI of weigate after the image build; not edited by hand.
-  tag: "6d007f1"
+  tag: "e867335"
 
 # Signed transactions and nonces live in memory, so one replica; no PDB.
 replicaCount: 1
