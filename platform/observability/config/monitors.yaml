@@ -42,6 +42,8 @@ spec:
       interval: 30s
 ---
 # Kafka brokers (JMX Exporter) and Kafka Exporter: both are Strimzi pods of kind Kafka with port tcp-prometheus.
+# Labels strimzi_io_cluster, strimzi_io_name and kubernetes_pod_name are those of the Strimzi example PodMonitor: the
+# Strimzi dashboards select by them.
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
 metadata:
@@ -56,6 +58,13 @@ spec:
     - port: tcp-prometheus
       path: /metrics
       interval: 30s
+      relabelings:
+        - sourceLabels: [__meta_kubernetes_pod_label_strimzi_io_cluster]
+          targetLabel: strimzi_io_cluster
+        - sourceLabels: [__meta_kubernetes_pod_label_strimzi_io_name]
+          targetLabel: strimzi_io_name
+        - sourceLabels: [__meta_kubernetes_pod_name]
+          targetLabel: kubernetes_pod_name
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PodMonitor
