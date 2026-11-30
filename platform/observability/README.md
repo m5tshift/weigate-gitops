@@ -33,3 +33,13 @@ are already in `garage/keys`):
 bao kv put -mount=secret grafana/admin admin-user=admin admin-password="$(openssl rand -base64 24)"
 bao kv put -mount=secret alertmanager/telegram telegram-bot-token=<bot token> telegram-chat-id=<chat id>
 ```
+
+The stand cannot reach `api.telegram.org` directly, so Alertmanager sends through an HTTP proxy. Its address is the
+optional property `telegram-proxy-url` (`http://host:port`); without it Alertmanager connects directly, and the
+secret still syncs:
+
+```sh
+bao kv patch -mount=secret alertmanager/telegram telegram-proxy-url=<http://host:port>
+```
+
+The proxy must allow only HTTP `CONNECT` to `api.telegram.org:443`.
