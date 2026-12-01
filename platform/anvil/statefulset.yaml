@@ -29,11 +29,32 @@ spec:
         - name: anvil
           image: ghcr.io/foundry-rs/foundry:v1.10.0@sha256:03ca6dc0accb53b6f67278b5a1c70bef984d5a2a2bcb197298c3b6f3b929c798
           command: ["/bin/sh", "-c"]
+          # Anvil rewrites /data/state.json in place every --state-interval, so a kill during the dump (OOM, node
+          # loss) leaves a truncated file and anvil refuses to start on it. A complete dump ends with
+          # "historical_states":null} (the last field, written once). Every 10 s a complete dump is copied to
+          # state.prev.json; on start a truncated state.json is replaced by that copy. The few blocks after the copy
+          # are lost: chain-watcher handles them as a reorg, or stops with ChainReorgTooDeep if more than its limit
+          # were lost. Without a copy anvil fails as before.
+          # --transaction-block-keeper keeps the transactions of the last 1800 blocks (1 h at --block-time 2) in
+          # memory and in the dump: without it memory grows with every transaction until the limit kills anvil.
+          # The hour covers the chain-watcher catch-up after a node outage (8.2в), reorgs (NFR-07) and the
+          # reconciliation at head - N; older blocks keep their headers but lose the transaction bodies.
           args:
-            - >-
-              exec anvil --host 0.0.0.0 --port 8545 --chain-id 31337 --block-time 2
-              --accounts 10 --balance 10000 --mnemonic "$ANVIL_MNEMONIC"
-              --state /data/state.json --state-interval 2
+            - |
+              S=/data/state.json
+              OK='"historical_states":null}'
+              if [ -s "$S" ] && [ "$(tail -c 25 "$S")" != "$OK" ] && [ -s /data/state.prev.json ]; then
+                echo "anvil: $S is truncated, restoring /data/state.prev.json" >&2
+                mv "$S" /data/state.broken.json
+                cp /data/state.prev.json "$S"
+              fi
+              (while sleep 10; do
+                cp "$S" /data/state.tmp && [ "$(tail -c 25 /data/state.tmp)" = "$OK" ] &&
+                  mv /data/state.tmp /data/state.prev.json
+              done) &
+              exec anvil --host 0.0.0.0 --port 8545 --chain-id 31337 --block-time 2 \
+                --accounts 10 --balance 10000 --mnemonic "$ANVIL_MNEMONIC" \
+                --state "$S" --state-interval 2 --transaction-block-keeper 1800
           env:
             - name: ANVIL_MNEMONIC
               valueFrom:
@@ -89,9 +110,11 @@ spec:
             requests:
               cpu: 100m
               memory: 256Mi
+            # The 8.1 profile sends ~40 payments/s for 20 min, all inside the keeper window: about 1 GB with the
+            # dump. The request stays: the node of the local-path PV has little room left.
             limits:
               cpu: 500m
-              memory: 512Mi
+              memory: 1536Mi
           volumeMounts:
             - name: data
               mountPath: /data
