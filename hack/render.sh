@@ -129,6 +129,14 @@ want="*.actions.githubusercontent.com *.blob.core.windows.net *.cloudfront.docke
 [ "$got" = "$want" ] || { echo "render: arc-config: runners toFQDNs '$got'"; fail=1; }
 [ "$(yq -N 'select(.kind == "ExternalSecret") | .spec.dataFrom[0].extract.key' "$out/arc-config.yaml" | sed '/^$/d')" = "ci/github" ] \
   || { echo "render: arc-config: ExternalSecret must read ci/github"; fail=1; }
+# Gitops deploy key from OpenBao (m5tshift/weigate#78): runners reach OpenBao on 8200, OpenBao admits them and reaches the GitHub OIDC issuer.
+got=$(yq -N 'select(.kind == "CiliumNetworkPolicy" and .metadata.name == "runners") | .spec.egress[] | select(.toEndpoints[0].matchLabels["app.kubernetes.io/name"] == "openbao") | [.toEndpoints[0].matchLabels["k8s:io.kubernetes.pod.namespace"], .toPorts[0].ports[0].port] | join(" ")' "$out/arc-config.yaml" | sed '/^$/d')
+[ "$got" = "secrets 8200" ] || { echo "render: arc-config: runners egress to OpenBao '$got'"; fail=1; }
+runner_sel=$(yq -N -o=json -I=0 'select(.kind == "CiliumNetworkPolicy" and .metadata.name == "runners") | .spec.endpointSelector.matchLabels' "$out/arc-config.yaml")
+got=$(yq -N -o=json -I=0 'select(.kind == "CiliumNetworkPolicy" and .metadata.name == "openbao") | .spec.ingress[] | select(.fromEndpoints[0].matchLabels["k8s:io.kubernetes.pod.namespace"] == "ci") | .fromEndpoints[0].matchLabels | del(.["k8s:io.kubernetes.pod.namespace"])' "$out/network-policies-policies.yaml")
+[ -n "$got" ] && [ "$got" = "$runner_sel" ] || { echo "render: openbao ingress from runners '$got', want '$runner_sel'"; fail=1; }
+got=$(yq -N 'select(.kind == "CiliumNetworkPolicy" and .metadata.name == "openbao") | .spec.egress[].toFQDNs[]?.matchName' "$out/network-policies-policies.yaml" | sed '/^$/d')
+[ "$got" = "token.actions.githubusercontent.com" ] || { echo "render: openbao toFQDNs '$got'"; fail=1; }
 
 # Karpenter and KWOK (SRS INF-1.2): the Karpenter chart is cloned from the tag of its Application, the KWOK charts come from their repository.
 # One replica and the pinned image, requests and limits everywhere; the NodePool taint is tolerated by the demo workload only.
