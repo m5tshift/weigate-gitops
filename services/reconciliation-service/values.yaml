@@ -25,13 +25,16 @@ podAnnotations:
   prometheus.io/port: "8080"
   prometheus.io/path: /metrics
 
+# A run holds the accounts of every address of the last 7 days (UC-08): about 50 MiB of heap for 75 000 invoices
+# over the 40 MiB of the process. The limit leaves room for the growth of the projection between runs; requests stay
+# at the steady state (SRS 6.2).
 resources:
   requests:
     cpu: 50m
     memory: 64Mi
   limits:
     cpu: 500m
-    memory: 128Mi
+    memory: 256Mi
 
 # Traces go to the OTel Collector over OTLP/HTTP; metrics are scraped from /metrics (the collector drops OTLP metrics).
 telemetry:
@@ -90,3 +93,5 @@ env:
   PROJECTION_TTL: 192h
   REPORT_TTL: 720h
   LOG_LEVEL: info
+  # 75 % of limits.memory: the Go GC shrinks the heap before the kernel kills the container (m5tshift/weigate#246).
+  GOMEMLIMIT: 192MiB
