@@ -1,5 +1,6 @@
-# Runner pods: the only way out is GitHub, the Go module proxy and Zot (SRS 4.1.11). Ingress is closed by the default-deny of
-# platform/network-policies.
+# Runner pods: the only way out is GitHub, the Go module proxy and Zot (SRS 4.1.11), plus OpenBao for the gitops deploy key
+# (GitHub OIDC login, m5tshift/weigate#78; deviation from SRS 4.1.11 recorded in ADR 0009 of weigate). Ingress is closed by
+# the default-deny of platform/network-policies.
 # *.blob.core.windows.net is where GitHub keeps job logs, artifacts and cache.
 apiVersion: cilium.io/v2
 kind: CiliumNetworkPolicy
@@ -56,6 +57,14 @@ spec:
       toPorts:
         - ports:
             - port: "5000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: secrets
+            app.kubernetes.io/name: openbao
+      toPorts:
+        - ports:
+            - port: "8200"
               protocol: TCP
 ---
 # Controller and listener: GitHub and the API server.
