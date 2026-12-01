@@ -3,6 +3,10 @@
 # On top of platform/cnpg/clusters: 2 instances, ledger-pg, Barman Cloud plugin backups to the Garage bucket pg-backups
 # (ObjectStore pg-backups: daily base backup, continuous WAL, 7 days), no initdb Secret from the stand script: the owner password is
 # rotated by the OpenBao static role. Memory per instance follows the SRS 6.2 budget.
+# Memory (m5tshift/weigate#241): with the default shared_buffers of 128MB, shared memory alone took 141 MB of the 256Mi limit,
+# and the 8.1 profile OOM-killed postgres. shared_buffers 64MB keeps the non-reclaimable part (~150 MB: shared memory,
+# instance manager, about 11 backends) within the 192Mi request; the 384Mi limit leaves room for page cache, autovacuum
+# and WAL archiving. Requests are unchanged, so the node budget is too.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
@@ -26,7 +30,12 @@ patches:
             memory: 192Mi
           limits:
             cpu: 500m
-            memory: 256Mi
+            memory: 384Mi
+      - op: add
+        path: /spec/postgresql
+        value:
+          parameters:
+            shared_buffers: 64MB
       - op: add
         path: /spec/plugins
         value:
