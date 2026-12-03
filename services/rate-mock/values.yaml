@@ -2,7 +2,7 @@
 image:
   repository: zot.registry.svc:5000/weigate/rate-mock
   # Updated by CI of weigate after the image build; not edited by hand.
-  tag: "6d007f1"
+  tag: "d9870dc"
 
 # The command state lives in memory, so one replica; no PDB.
 replicaCount: 1
