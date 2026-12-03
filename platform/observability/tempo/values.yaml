@@ -22,6 +22,9 @@ tempo:
           endpoint: 0.0.0.0:4317
         http:
           endpoint: 0.0.0.0:4318
+  extraEnv:
+    - name: GOMEMLIMIT
+      value: 640MiB
   extraEnvFrom:
     - secretRef:
         name: tempo-s3
@@ -31,7 +34,7 @@ tempo:
       memory: 192Mi
     limits:
       cpu: "1"
-      memory: 448Mi
+      memory: 768Mi
 # WAL and live traces before they are flushed to S3.
 persistence:
   enabled: true
