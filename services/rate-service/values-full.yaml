@@ -36,3 +36,7 @@ istio:
       perTryTimeout: 500ms
     fault:
       enabled: false
+
+# SRS 8.2a: enable GET/PUT /test/fault on a single replica for outlier detection trials.
+env:
+  FAULT_INJECTION_ENABLED: "true"
