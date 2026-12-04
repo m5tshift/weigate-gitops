@@ -931,6 +931,54 @@
         "w": 12,
         "h": 9
       }
+    },
+    {
+      "type": "row",
+      "title": "Service map",
+      "collapsed": false,
+      "id": 17,
+      "panels": [],
+      "gridPos": {
+        "x": 0,
+        "y": 33,
+        "w": 24,
+        "h": 1
+      }
+    },
+    {
+      "type": "nodeGraph",
+      "title": "Через какие сервисы идут запросы",
+      "description": "Service dependency graph built by Tempo metrics generator (service-graphs) from OTLP traces.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "queryType": "serviceMap",
+          "serviceMapQuery": ""
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "layoutAlgorithm": "layered",
+        "zoomMode": "cooperative"
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 0,
+        "y": 34,
+        "w": 24,
+        "h": 12
+      }
     }
   ],
   "timezone": "browser"

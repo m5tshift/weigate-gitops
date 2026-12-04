@@ -32,6 +32,10 @@ datasources:
         jsonData:
           tracesToLogsV2:
             datasourceUid: victorialogs
+          serviceMap:
+            datasourceUid: victoriametrics
+          nodeGraph:
+            enabled: true
 dashboardProviders:
   dashboardproviders.yaml:
     apiVersion: 1
