@@ -44,25 +44,26 @@
       "tags": [
         "weigate"
       ],
-      "asDropdown": true,
+      "asDropdown": false,
       "title": "Weigate dashboards",
       "includeVars": false,
       "keepTime": true
     }
   ],
+  "timezone": "browser",
   "panels": [
     {
+      "id": 1,
       "type": "row",
       "title": "Overview",
       "collapsed": false,
-      "id": 1,
-      "panels": [],
       "gridPos": {
         "x": 0,
         "y": 0,
         "w": 24,
         "h": 1
-      }
+      },
+      "panels": []
     },
     {
       "type": "stat",
@@ -481,17 +482,17 @@
       }
     },
     {
+      "id": 8,
       "type": "row",
       "title": "Head and lag",
       "collapsed": false,
-      "id": 8,
-      "panels": [],
       "gridPos": {
         "x": 0,
         "y": 5,
         "w": 24,
         "h": 1
-      }
+      },
+      "panels": []
     },
     {
       "type": "timeseries",
@@ -696,17 +697,17 @@
       }
     },
     {
+      "id": 11,
       "type": "row",
       "title": "Reorganizations",
       "collapsed": false,
-      "id": 11,
-      "panels": [],
       "gridPos": {
         "x": 0,
         "y": 14,
         "w": 24,
         "h": 1
-      }
+      },
+      "panels": []
     },
     {
       "type": "timeseries",
@@ -918,17 +919,17 @@
       }
     },
     {
+      "id": 15,
       "type": "row",
       "title": "Latency",
       "collapsed": false,
-      "id": 15,
-      "panels": [],
       "gridPos": {
         "x": 0,
         "y": 23,
         "w": 24,
         "h": 1
-      }
+      },
+      "panels": []
     },
     {
       "type": "timeseries",
@@ -1206,376 +1207,377 @@
       }
     },
     {
+      "id": 19,
       "type": "row",
       "title": "Node",
-      "collapsed": false,
-      "id": 19,
-      "panels": [],
+      "collapsed": true,
       "gridPos": {
         "x": 0,
         "y": 32,
         "w": 24,
         "h": 1
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Node requests by method and result",
-      "description": "JSON-RPC calls of chain-watcher to the node per second.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
       },
-      "targets": [
+      "panels": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "title": "Node requests by method and result",
+          "description": "JSON-RPC calls of chain-watcher to the node per second.",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (method, result) (rate(weigate_chain_node_requests_total{job=\"apps/chain-watcher\"}[5m]))",
-          "legendFormat": "{{method}} {{result}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
-            },
-            "thresholdsStyle": {
-              "mode": "off"
-            }
-          },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 20,
-      "gridPos": {
-        "x": 0,
-        "y": 33,
-        "w": 12,
-        "h": 8
-      }
-    },
-    {
-      "type": "state-timeline",
-      "title": "Node circuit breakers",
-      "description": "Circuit breakers for the node in chain-watcher and reconciliation-service.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "victoriametrics"
-          },
-          "expr": "label_replace(max by (job) (weigate_circuit_breaker_state{dependency=\"node\"}), \"service\", \"$1\", \"job\", \"apps/(.*)\")",
-          "legendFormat": "{{service}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "mappings": [
+          "targets": [
             {
-              "type": "value",
-              "options": {
-                "0": {
-                  "text": "Closed",
-                  "color": "green",
-                  "index": 0
-                },
-                "1": {
-                  "text": "Half-open",
-                  "color": "yellow",
-                  "index": 1
-                },
-                "2": {
-                  "text": "Open",
-                  "color": "red",
-                  "index": 2
-                }
-              }
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "expr": "sum by (method, result) (rate(weigate_chain_node_requests_total{job=\"apps/chain-watcher\"}[5m]))",
+              "legendFormat": "{{method}} {{result}}"
             }
           ],
-          "color": {
-            "mode": "thresholds"
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
+            },
+            "overrides": []
           },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
           },
-          "custom": {
-            "fillOpacity": 80,
-            "lineWidth": 0
+          "id": 20,
+          "gridPos": {
+            "x": 0,
+            "y": 33,
+            "w": 12,
+            "h": 8
           }
         },
-        "overrides": []
-      },
-      "options": {
-        "showValue": "never",
-        "mergeValues": true,
-        "rowHeight": 0.8,
-        "legend": {
-          "showLegend": false
-        },
-        "tooltip": {
-          "mode": "single"
+        {
+          "type": "state-timeline",
+          "title": "Node circuit breakers",
+          "description": "Circuit breakers for the node in chain-watcher and reconciliation-service.",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "victoriametrics"
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "expr": "label_replace(max by (job) (weigate_circuit_breaker_state{dependency=\"node\"}), \"service\", \"$1\", \"job\", \"apps/(.*)\")",
+              "legendFormat": "{{service}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "mappings": [
+                {
+                  "type": "value",
+                  "options": {
+                    "0": {
+                      "text": "Closed",
+                      "color": "green",
+                      "index": 0
+                    },
+                    "1": {
+                      "text": "Half-open",
+                      "color": "yellow",
+                      "index": 1
+                    },
+                    "2": {
+                      "text": "Open",
+                      "color": "red",
+                      "index": 2
+                    }
+                  }
+                }
+              ],
+              "color": {
+                "mode": "thresholds"
+              },
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green",
+                    "value": null
+                  }
+                ]
+              },
+              "custom": {
+                "fillOpacity": 80,
+                "lineWidth": 0
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "showValue": "never",
+            "mergeValues": true,
+            "rowHeight": 0.8,
+            "legend": {
+              "showLegend": false
+            },
+            "tooltip": {
+              "mode": "single"
+            }
+          },
+          "id": 21,
+          "gridPos": {
+            "x": 12,
+            "y": 33,
+            "w": 12,
+            "h": 8
+          }
         }
-      },
-      "id": 21,
-      "gridPos": {
-        "x": 12,
-        "y": 33,
-        "w": 12,
-        "h": 8
-      }
+      ]
     },
     {
+      "id": 22,
       "type": "row",
       "title": "Throughput",
-      "collapsed": false,
-      "id": 22,
-      "panels": [],
+      "collapsed": true,
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 33,
         "w": 24,
         "h": 1
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Blocks per minute",
-      "description": "Blocks processed by chain-watcher per minute.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
       },
-      "targets": [
+      "panels": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "title": "Blocks per minute",
+          "description": "Blocks processed by chain-watcher per minute.",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum(rate(weigate_chain_blocks_processed_total{}[5m])) * 60",
-          "legendFormat": "blocks"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "cpm",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "expr": "sum(rate(weigate_chain_blocks_processed_total{}[5m])) * 60",
+              "legendFormat": "blocks"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cpm",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
             },
-            "thresholdsStyle": {
-              "mode": "off"
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "min": 0
+          "id": 23,
+          "gridPos": {
+            "x": 0,
+            "y": 34,
+            "w": 8,
+            "h": 8
+          }
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 23,
-      "gridPos": {
-        "x": 0,
-        "y": 42,
-        "w": 8,
-        "h": 8
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Transfers published",
-      "description": "Transfers to tracked addresses published to chain.transfers per minute, live and from rescans.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "targets": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "title": "Transfers published",
+          "description": "Transfers to tracked addresses published to chain.transfers per minute, live and from rescans.",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (mode) (rate(weigate_chain_transfers_published_total{}[5m])) * 60",
-          "legendFormat": "{{mode}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "cpm",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "expr": "sum by (mode) (rate(weigate_chain_transfers_published_total{}[5m])) * 60",
+              "legendFormat": "{{mode}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "cpm",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
             },
-            "thresholdsStyle": {
-              "mode": "off"
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "min": 0
+          "id": 24,
+          "gridPos": {
+            "x": 8,
+            "y": 34,
+            "w": 8,
+            "h": 8
+          }
         },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "id": 24,
-      "gridPos": {
-        "x": 8,
-        "y": 42,
-        "w": 8,
-        "h": 8
-      }
-    },
-    {
-      "type": "timeseries",
-      "title": "Address lookups by source",
-      "description": "Lookups of tracked addresses per second: from the cache or from the store.",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "targets": [
         {
-          "refId": "A",
+          "type": "timeseries",
+          "title": "Address lookups by source",
+          "description": "Lookups of tracked addresses per second: from the cache or from the store.",
           "datasource": {
             "type": "prometheus",
             "uid": "victoriametrics"
           },
-          "expr": "sum by (source) (rate(weigate_chain_address_lookups_total{}[5m]))",
-          "legendFormat": "{{source}}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "ops",
-          "color": {
-            "mode": "palette-classic"
-          },
-          "custom": {
-            "drawStyle": "line",
-            "lineWidth": 2,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": false,
-            "stacking": {
-              "mode": "none",
-              "group": "A"
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "prometheus",
+                "uid": "victoriametrics"
+              },
+              "expr": "sum by (source) (rate(weigate_chain_address_lookups_total{}[5m]))",
+              "legendFormat": "{{source}}"
+            }
+          ],
+          "fieldConfig": {
+            "defaults": {
+              "unit": "ops",
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "drawStyle": "line",
+                "lineWidth": 2,
+                "fillOpacity": 10,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "mode": "none",
+                  "group": "A"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "min": 0
             },
-            "thresholdsStyle": {
-              "mode": "off"
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": [
+                "mean",
+                "max",
+                "lastNotNull"
+              ]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
             }
           },
-          "min": 0
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "table",
-          "placement": "bottom",
-          "calcs": [
-            "mean",
-            "max",
-            "lastNotNull"
-          ]
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
+          "id": 25,
+          "gridPos": {
+            "x": 16,
+            "y": 34,
+            "w": 8,
+            "h": 8
+          }
         }
-      },
-      "id": 25,
-      "gridPos": {
-        "x": 16,
-        "y": 42,
-        "w": 8,
-        "h": 8
-      }
+      ]
     }
-  ],
-  "timezone": "browser"
+  ]
 }

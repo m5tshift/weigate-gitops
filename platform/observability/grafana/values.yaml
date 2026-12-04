@@ -1,6 +1,6 @@
 # Values for the grafana chart (SRS 4.5.2, 6.2). Access: kubectl -n observability port-forward svc/grafana 3000:80.
 # Admin credentials come from Secret grafana-admin (config/externalsecrets.yaml). Dashboards (SRS 4.5.3) are provisioned
-# into folder Weigate from ConfigMaps grafana-dashboards and grafana-dashboards-platform of config/ (wave 3, before Grafana).
+# into folders Weigate (application) and Platform (mesh and infrastructure) from ConfigMaps of config/ (wave 3, before Grafana).
 admin:
   existingSecret: grafana-admin
   userKey: admin-user
@@ -48,15 +48,23 @@ dashboardProviders:
         options:
           path: /var/lib/grafana/dashboards/weigate
       - name: platform
-        folder: Weigate
+        folder: Platform
         type: file
         disableDeletion: true
         editable: false
         options:
           path: /var/lib/grafana/dashboards/platform
+      - name: mesh
+        folder: Platform
+        type: file
+        disableDeletion: true
+        editable: false
+        options:
+          path: /var/lib/grafana/dashboards/mesh
 dashboardsConfigMaps:
   weigate: grafana-dashboards
   platform: grafana-dashboards-platform
+  mesh: grafana-dashboards-mesh
 # Grafana 13.x initializes grafana-apiserver and plugins before serving /api/health; give startup headroom on the stand.
 livenessProbe:
   httpGet:
