@@ -4,21 +4,28 @@ resources:
   - externalsecrets.yaml
   - monitors.yaml
 # Dashboards of SRS 4.5.3, provisioned by Grafana from these ConfigMaps (grafana/values.yaml, dashboardsConfigMaps).
-# Two ConfigMaps: one ConfigMap holds at most 1 MiB.
+# Three ConfigMaps: each ConfigMap stays well under the 1 MiB Kubernetes limit.
 configMapGenerator:
-  # Weigate dashboards and the Istio dashboards.
+  # Weigate application dashboards (folder Weigate).
   - name: grafana-dashboards
     files:
       - dashboards/golden-signals.json
-      - dashboards/gateway.json
-      - dashboards/chain.json
+      - dashboards/resilience-kafka.json
       - dashboards/business.json
+      - dashboards/rates.json
+      - dashboards/webhooks.json
+      - dashboards/gateway.json
+      - dashboards/rate-limiter.json
+      - dashboards/chain.json
       - dashboards/traces.json
+  # Istio service mesh dashboards (folder Platform).
+  - name: grafana-dashboards-mesh
+    files:
       - dashboards/istio-mesh.json
       - dashboards/istio-service.json
       - dashboards/istio-workload.json
       - dashboards/istio-control-plane.json
-  # Dashboards of the platform components: Kubernetes, Cilium and Hubble, CloudNativePG, Strimzi.
+  # Platform component dashboards: Kubernetes, Cilium and Hubble, CloudNativePG, Strimzi (folder Platform).
   - name: grafana-dashboards-platform
     files:
       - dashboards/k8s-views-global.json
