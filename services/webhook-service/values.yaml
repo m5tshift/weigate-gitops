@@ -3,7 +3,7 @@
 image:
   repository: zot.registry.svc:5000/weigate/webhook-service
   # Updated by CI of weigate after the image build; not edited by hand.
-  tag: "d9870dc"
+  tag: "e5c00fd"
 
 # SRS 6.3: two replicas, one may be drained at a time.
 replicaCount: 2
