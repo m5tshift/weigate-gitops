@@ -1,11 +1,8 @@
 # Network policies
 
 Cilium policies of SRS 4.1.10 and 4.1.11: default-deny in the namespaces of applications and data, explicit allows
-by the graph of SRS 4.1. One file per namespace in `policies/`, the Application is `apps/network-policies.yaml`
+by the graph of SRS 4.1. One file per namespace in `policies/`, the Application is `apps/platform/network-policies.yaml`
 (wave 5, after every workload).
-
-Not synced on the minimal stand (SRS 6.4): it runs flannel and kube-proxy, the `CiliumNetworkPolicy` CRD does not exist.
-The Application moves to `apps/platform` with m5tshift/weigate#183, after the cluster is rebuilt with Cilium.
 
 ## How the rules are built
 
@@ -45,15 +42,14 @@ The Application moves to `apps/platform` with m5tshift/weigate#183, after the cl
 | `reporting-service` | `data`: ClickHouse `weigate` | 8123, 9000 |
 | `observability/tempo` | `data/garage` | 3900 |
 | `chain-watcher`, `reconciliation-service`, `payer-sim` | `chain/anvil` | 8545 |
-| `merchant-service`, `webhook-service` | `secrets/openbao` | 8200 |
+| `merchant-service`, `webhook-service`, `ci` (ARC runners) | `secrets/openbao` | 8200 |
+| `secrets/openbao` (GitHub OIDC JWKS) | `token.actions.githubusercontent.com` (`toFQDNs`) | 443 |
 | `kube-system/otel-collector` | every pod of `apps`, `data`, `kafka`, `chain`, `secrets`, `ci` | any |
 | a pod of `data`, `kafka`, `secrets` | the same namespace | any |
 | a pod of `data`, `kafka`, `secrets` | Kubernetes API; Kubernetes API → the pod | any |
 | every pod of the namespaces below | `kube-system/kube-dns` | 53 |
 
-Everything else into and out of `apps`, `data`, `kafka`, `chain`, `secrets` and into `ci` is denied. Rules of services that
-are not deployed yet (`ledger-service`, `reconciliation-service`, `webhook-service`, `reporting-service`, ClickHouse,
-`ledger-pg`) select nothing until they are.
+Everything else into and out of `apps`, `data`, `kafka`, `chain`, `secrets` and into `ci` is denied.
 
 ## Namespaces without default-deny
 

@@ -17,9 +17,7 @@ platform/<component>/    values и манифесты: local-path-provisioner, c
                          network-policies
 platform/strimzi/        оператор и CR Kafka, целиком сгенерированы Ansible-ролью из weigate
 services/<component>/values.yaml   values чарта из Zot: сервисы, merchant-mock, rate-mock, payer-sim
-services/<component>/values-full.yaml  оверлей полного стенда поверх values.yaml (компоненты минимального стенда)
-services/<component>/application.yaml  Application компонента только полного стенда, чарт из Zot; не синхронизируется,
-                                       переносится в apps/services при переходе на полный стенд (m5tshift/weigate#183)
+services/<component>/values-full.yaml  оверлей полного стенда поверх values.yaml (у 5 компонентов)
 ```
 
 ## Правила
@@ -55,21 +53,20 @@ services/<component>/application.yaml  Application компонента толь
 - `make lint` — yamllint (`.yamllint.yaml`).
 - `make validate` — kubeconform для манифестов в `apps/` и `platform/` (values-файлы пропускаются),
   схемы CRD из закреплённого коммита datreeio/CRDs-catalog.
-- `make render` — `helm template` чартов Istio и наблюдаемости с values из `platform/istio/` и
-  `platform/observability/` (чарт, версия и values берутся из Application), `kubectl kustomize` для
-  `platform/istio/mesh` и `platform/observability/config`; результат проверяет kubeconform.
-- `make template` — `helm template` чарта каждого компонента из `services/` с его values: чарт берётся
-  из клона `weigate` (`WEIGATE_DIR`, по умолчанию `../weigate`), результат проверяет kubeconform (со схемами CRD).
-  Компонент с Application в `apps/services/` проверяется по правилам минимального стенда (1 реплика, без PDB,
-  VirtualService и DestinationRule, ExternalSecret, есть экспорт OTel, requests и limits), его `values-full.yaml` —
-  поверх `values.yaml`: requests и limits, Istio по SRS 4.1.9 без fault injection. Компонент с
-  `services/<c>/application.yaml` — по правилам полного стенда: чарт из Zot, ≥ 2 реплики и PDB (1 реплика без PDB
-  у `reconciliation-service` и `reporting-service`, SRS 6.2), каждый смонтированный Secret — из ExternalSecret.
+- `make render` — `helm template` чартов платформы (Istio, наблюдаемость, Karpenter, KWOK) и `kubectl kustomize`
+  для оверлеев (`istio/mesh`, `observability/config`, `cnpg`, `percona-mongodb`, `clickhouse`, `arc`,
+  `network-policies`, `karpenter/config`); результат проверяет kubeconform.
+- `make template` — `helm template` чарта каждого компонента из `apps/services/*.yaml` с его values (включая
+  `values-full.yaml`, если есть): чарт берётся из клона `weigate` (`WEIGATE_DIR`, по умолчанию `../weigate`),
+  результат проверяет kubeconform (со схемами CRD) и инварианты полного стенда (чарт из Zot, ≥ 2 реплики и PDB,
+  requests/limits, Istio, ExternalSecret, OTel).
+- `make alerts` — проверка правил алертинга из `platform/observability/vmalert/values.yaml` через `vmalert -dryRun`.
 - `make ddl` — DDL из `platform/clickhouse/full/ddl/` на ClickHouse в контейнере (нужен docker): два прогона подряд,
   витрины на тестовых строках в целевых таблицах.
 - `make dashboards` — дашборды Grafana из `platform/observability/config/dashboards/`: валидный JSON, метрики
   запросов есть в коде `weigate` (`WEIGATE_DIR`) или у известного экспортера.
 - `make policy` — правила из этого файла, видимые по тексту: нет `Namespace`, `CreateNamespace=true`,
-  `Secret`, Bitnami; у каждого `Application` есть `argocd.argoproj.io/sync-wave`.
+  `Secret`, `secretGenerator`, Bitnami, приватных IP `192.168.x.x` и локальных путей пользователя; у каждого
+  `Application` есть `argocd.argoproj.io/sync-wave`.
 - `make test-policy` — проверка `policy` на фикстурах из `test/policy/`.
 - `make precommit` — `pre-commit run --all-files` (gitleaks и базовые проверки).
