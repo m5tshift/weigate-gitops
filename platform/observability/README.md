@@ -9,9 +9,9 @@ vmalert and Alertmanager in `observability`; OTel Collector (DaemonSet) and Targ
   Collector: local-path volumes are hostPath directories, the kubelet has no `kubelet_volume_stats_*` for them.
 - Metrics are scraped by the collectors from every ServiceMonitor and PodMonitor (`config/monitors.yaml`, charts).
   Pods with a sidecar are read on the merged istio agent endpoint `:15020/stats/prometheus`.
-- Grafana: `kubectl -n observability port-forward svc/grafana 3000:80`. Dashboards of SRS 4.5.3 (folder Weigate) are JSON
-  files in `config/dashboards/`, provisioned from ConfigMaps `grafana-dashboards` and `grafana-dashboards-platform`
-  (one ConfigMap holds at most 1 MiB); `make dashboards` checks JSON and metric names. Hubble — full stand only.
+- Grafana: `kubectl -n observability port-forward svc/grafana 3000:80`. Dashboards of SRS 4.5.3 (folders `Weigate` and
+  `Platform`) are JSON files in `config/dashboards/`, provisioned from ConfigMaps `grafana-dashboards` and
+  `grafana-dashboards-platform` (one ConfigMap holds at most 1 MiB); `make dashboards` checks JSON and metric names.
 
 | Component | requests | limits |
 |---|---|---|
@@ -54,6 +54,10 @@ Envoy RLS (Gateway and Rate Limiter), blockchain and business metrics.
 |---|---|---|---|---|
 | Golden signals | `golden-signals.json` | Weigate | — | — |
 | Gateway and Rate Limiter | `gateway.json` | Weigate | — | — |
+| Rate Limiter | `rate-limiter.json` | Weigate | — | — |
+| Rates | `rates.json` | Weigate | — | — |
+| Resilience & Kafka | `resilience-kafka.json` | Weigate | — | — |
+| Webhooks | `webhooks.json` | Weigate | — | — |
 | Blockchain | `chain.json` | Weigate | — | — |
 | Business | `business.json` | Weigate | — | — |
 | Traces | `traces.json` | Weigate | — | — |
