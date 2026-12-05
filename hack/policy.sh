@@ -25,7 +25,10 @@ scan() { # scan <message> <grep args...>
 scan "kind: Namespace is created by the bootstrap layer" '^[[:space:]]*kind:[[:space:]]*"?Namespace"?[[:space:]]*(#.*)?$'
 scan "CreateNamespace=true is forbidden" 'CreateNamespace=true'
 scan "kind: Secret is forbidden, use ExternalSecret" '^[[:space:]]*kind:[[:space:]]*"?Secret"?[[:space:]]*(#.*)?$'
+scan "secretGenerator is forbidden, use ExternalSecret" '^[[:space:]]*secretGenerator:[[:space:]]*(#.*)?$'
 scan "Bitnami images and charts are forbidden" -i 'bitnami'
+scan "private 192.168.x.x addresses are forbidden (use RFC 5737 192.0.2.0/24)" '(^|[^0-9])192\.168\.[0-9]{1,3}\.[0-9]{1,3}([^0-9]|$)'
+scan "local user home paths (/Users/... or C:\\Users\\...) are forbidden" '/Users/[A-Za-z0-9][A-Za-z0-9._-]*|C:\\Users\\[A-Za-z0-9][A-Za-z0-9._-]*'
 
 while IFS= read -r f; do
   missing=$(yq eval 'select(.kind == "Application" and .metadata.annotations."argocd.argoproj.io/sync-wave" == null) | .metadata.name' "$f" | grep -v '^---$' || true)
