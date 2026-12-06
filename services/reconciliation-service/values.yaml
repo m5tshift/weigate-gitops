@@ -4,7 +4,7 @@
 image:
   repository: zot.registry.svc:5000/weigate/reconciliation-service
   # Updated by CI of weigate after the image build; not edited by hand.
-  tag: "e5c00fd"
+  tag: "fcc8b6d"
 
 # SRS 6.2: one replica of reconciliation-service is part of the memory budget; a PDB of one replica would block
 # a drain. The replica takes the Lease and runs the reconciliation (SRS 4.1.3).
